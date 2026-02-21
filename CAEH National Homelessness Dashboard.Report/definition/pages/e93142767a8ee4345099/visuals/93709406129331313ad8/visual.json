@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "93709406129331313ad8",
+  "position": {
+    "x": 16,
+    "y": 112,
+    "z": 17000,
+    "height": 590,
+    "width": 1244,
+    "tabOrder": 24000
+  },
+  "visualGroup": {
+    "displayName": "bachelorvacancy",
+    "groupMode": "ScaleMode"
+  },
+  "isHidden": true
+}

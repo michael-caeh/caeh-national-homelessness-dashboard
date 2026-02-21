@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "6dd1e99e8dc9c0e865d5",
+  "position": {
+    "x": 18,
+    "y": 116,
+    "z": 22000,
+    "height": 586,
+    "width": 1243,
+    "tabOrder": 22000
+  },
+  "visualGroup": {
+    "displayName": "1bedroom averagerent",
+    "groupMode": "ScaleMode"
+  }
+}

@@ -1,0 +1,170 @@
+table FormSubmissions
+	lineageTag: c2680626-e6cd-4d1b-aa46-8537fe4a2d9c
+
+	column submission_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 4246a461-8622-4823-93c3-30a3c66d6cad
+		summarizeBy: none
+		sourceColumn: submission_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column submitter_name
+		dataType: string
+		lineageTag: b8c6a2e4-7c9f-4104-adaf-7299fe2a0ce6
+		summarizeBy: none
+		sourceColumn: submitter_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column submitter_email
+		dataType: string
+		lineageTag: 4732fb53-5cf2-4930-ab76-b4a35fb48858
+		summarizeBy: none
+		sourceColumn: submitter_email
+
+		annotation SummarizationSetBy = Automatic
+
+	column comments
+		dataType: string
+		lineageTag: 9ba91927-d2cb-41f0-a36e-6fa2509e5bb8
+		summarizeBy: none
+		sourceColumn: comments
+
+		annotation SummarizationSetBy = Automatic
+
+	column reporting_period
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 118b2251-8959-4e1e-bf04-ff1da4f0dc83
+		summarizeBy: none
+		sourceColumn: reporting_period
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column community_id
+		dataType: int64
+		formatString: 0
+		lineageTag: c45d6ede-b6b1-45fa-b51a-d0215e73f089
+		summarizeBy: none
+		sourceColumn: community_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column submission_type
+		dataType: string
+		lineageTag: e27dd70f-f52e-4050-b3c6-7a25925b751c
+		summarizeBy: none
+		sourceColumn: submission_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column submission_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 6796a93d-79e4-4fa9-b03f-cde34aa7d07a
+		summarizeBy: none
+		sourceColumn: submission_date
+
+		variation Variation
+			isDefault
+			relationship: 77ed2bc0-f793-4763-94ba-7fe144f24657
+			defaultHierarchy: LocalDateTable_0c1b3ba5-713d-4c88-872e-a7600b59fe67.'Date Hierarchy'
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column filter_2025ytd
+		dataType: int64
+		formatString: 0
+		lineageTag: e1dac115-cfc9-4070-9a4b-3fe99cb4ea61
+		summarizeBy: sum
+		sourceColumn: filter_2025ytd
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_to_submit
+		dataType: int64
+		formatString: 0
+		lineageTag: b3d9946f-7f43-4791-9757-923e13e06da7
+		summarizeBy: sum
+		sourceColumn: days_to_submit
+
+		annotation SummarizationSetBy = Automatic
+
+	column submission_method
+		dataType: string
+		lineageTag: 51c0a6cc-037e-4b70-8240-da5eb6b78a00
+		summarizeBy: none
+		sourceColumn: submission_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column hmis_type
+		dataType: string
+		lineageTag: 8c17ae85-567c-4fb4-bc33-eaa8d98e934a
+		summarizeBy: none
+		sourceColumn: hmis_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column reporting_methodology
+		dataType: string
+		lineageTag: ce7479b0-7ebe-471c-b779-0721956deec0
+		summarizeBy: none
+		sourceColumn: reporting_methodology
+
+		annotation SummarizationSetBy = Automatic
+
+	column submission_timer_minutes
+		dataType: double
+		lineageTag: 210a39a5-111f-4159-bd6a-1a3123c67e20
+		summarizeBy: sum
+		sourceColumn: submission_timer_minutes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column submission_timer_minutes_roundup = ROUNDUP(FormSubmissions[submission_timer_minutes], 0)
+		lineageTag: 5b777c15-ccb9-449d-a2c5-e66d9b27d282
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column submission_identifier
+		dataType: string
+		lineageTag: 657c4627-e066-484f-9f91-a9c509b7110c
+		summarizeBy: none
+		sourceColumn: submission_identifier
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FormSubmissions = m
+		mode: import
+		queryGroup: 'Data Submissions'
+		source =
+				let
+				    Source = Sql.Database("caehserver.database.windows.net", "caehdb", [CreateNavigationProperties=false, Query="SELECT * FROM vw_power_bi_form_submissions"]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"submission_identifier", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

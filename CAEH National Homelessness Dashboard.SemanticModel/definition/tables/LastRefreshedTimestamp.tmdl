@@ -1,0 +1,29 @@
+table LastRefreshedTimestamp
+	lineageTag: f797947f-c7a0-4ebd-a85e-3ca143f3d639
+
+	column Column1
+		dataType: string
+		lineageTag: 7cc06950-35b2-4a45-b07a-7ad6163620a8
+		summarizeBy: none
+		sourceColumn: Column1
+
+		annotation SummarizationSetBy = Automatic
+
+	partition LastRefreshedTimestamp = m
+		mode: import
+		queryGroup: 'Miscellaneous Feedback'
+		source =
+				let
+				    utcNow = DateTimeZone.UtcNow(),
+				    month = Date.Month(utcNow),
+				    offset = if month >= 3 and month <= 11 then -4 else -5,
+				    estTime = DateTimeZone.SwitchZone(utcNow, offset),
+				    formatted = DateTime.ToText(DateTimeZone.RemoveZone(estTime), "yyyy-MM-dd HH:mm:ss"),
+				    #"Converted to Table" = #table(1, {{formatted}})
+				in
+				    #"Converted to Table"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

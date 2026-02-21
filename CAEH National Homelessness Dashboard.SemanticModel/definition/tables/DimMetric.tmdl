@@ -1,0 +1,51 @@
+table DimMetric
+	lineageTag: bc7df6a8-699e-40f3-8a8a-9718f5fe5e68
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0db8ea6b-b1b4-45e5-bdf0-1afbd9e84b34
+		summarizeBy: none
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column name_en
+		dataType: string
+		lineageTag: 4b74796d-3501-4f6e-83c1-0667f84bc505
+		summarizeBy: none
+		sourceColumn: name_en
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: ef31369a-9379-47e4-bdd0-b5919102fc2e
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column artificial_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 60309220-71b4-4271-b52e-0c89eff4c1c5
+		summarizeBy: sum
+		sourceColumn: artificial_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimMetric = m
+		mode: import
+		queryGroup: Dimensions
+		source =
+				let
+				    Source = Sql.Database("caehserver.database.windows.net", "caehdb", [CreateNavigationProperties=false]),
+				    Sheet1_Sheet = Source{[Schema="dbo",Item="dim_metric"]}[Data]
+				in
+				    Sheet1_Sheet
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "a2f192ced1c481803ce0",
+  "displayName": "A2. Metrics Analysis",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "ThemeDataColor": {
+                    "ColorId": 0,
+                    "Percent": 0
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "width": {
+            "expr": {
+              "Literal": {
+                "Value": "199L"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "0f2ab85c16b94908ee4d",
+      "target": "d00ae9b55597b2b2638d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "b6715658d17baa02244b",
+      "target": "4ebf3ae8b0b95c96ce05",
+      "type": "DataFilter"
+    },
+    {
+      "source": "0f2ab85c16b94908ee4d",
+      "target": "4ebf3ae8b0b95c96ce05",
+      "type": "DataFilter"
+    },
+    {
+      "source": "b6715658d17baa02244b",
+      "target": "d00ae9b55597b2b2638d",
+      "type": "NoFilter"
+    },
+    {
+      "source": "0f2ab85c16b94908ee4d",
+      "target": "5b3b5da71512c52c3a13",
+      "type": "DataFilter"
+    },
+    {
+      "source": "0f2ab85c16b94908ee4d",
+      "target": "8ac2b91200157cc9070a",
+      "type": "DataFilter"
+    },
+    {
+      "source": "0f2ab85c16b94908ee4d",
+      "target": "dec68daf0c8e6207c16c",
+      "type": "NoFilter"
+    }
+  ]
+}

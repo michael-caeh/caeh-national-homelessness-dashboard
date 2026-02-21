@@ -1,0 +1,18 @@
+table DimTimeElapsed
+	lineageTag: aa52ff01-79f2-459b-97e5-4512e992b106
+
+	column Value
+		formatString: 0
+		lineageTag: 55cbdd3e-12a6-4725-a453-4e0785724c0a
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimTimeElapsed = calculated
+		mode: import
+		source = GENERATESERIES(1, 120, 1)
+
+	annotation PBI_Id = 1682e5cf4bac482992e1f747514454ac
+

@@ -1,0 +1,415 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.1.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY24SU10",
+      "reportVersionAtImport": {
+        "visual": "1.8.100",
+        "report": "2.0.100",
+        "page": "1.3.100"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "NewExecutive",
+      "reportVersionAtImport": {
+        "visual": "1.8.100",
+        "report": "2.0.100",
+        "page": "1.3.100"
+      },
+      "type": "SharedResources"
+    }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "290e37d94cbabc240062",
+        "ordinal": 0,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DimCommunity"
+              }
+            },
+            "Property": "exclude_filter"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "DimCommunity",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "d"
+                          }
+                        },
+                        "Property": "exclude_filter"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "0L"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User",
+        "isLockedInViewMode": true
+      },
+      {
+        "name": "3d50fd8008c2d1319ce7",
+        "ordinal": 1,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "HRIF_Projects"
+              }
+            },
+            "Property": "confirmed"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "h",
+              "Entity": "HRIF_Projects",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "h"
+                          }
+                        },
+                        "Property": "confirmed"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "true"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      },
+      {
+        "name": "f80ebdc69019dbb89110",
+        "ordinal": 2,
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "HRIF_Projects"
+              }
+            },
+            "Property": "Community_Name"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "h",
+              "Entity": "HRIF_Projects",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Not": {
+                  "Expression": {
+                    "In": {
+                      "Expressions": [
+                        {
+                          "Column": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Source": "h"
+                              }
+                            },
+                            "Property": "Community_Name"
+                          }
+                        }
+                      ],
+                      "Values": [
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'Mapleville'"
+                            }
+                          }
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User",
+        "objects": {
+          "general": [
+            {
+              "properties": {
+                "isInvertedSelectionMode": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "true"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "filterSortOrder": "Custom"
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY24SU10",
+          "path": "BaseThemes/CY24SU10.json",
+          "type": "BaseTheme"
+        },
+        {
+          "name": "NewExecutive",
+          "path": "BuiltInThemes/NewExecutive.json",
+          "type": "CustomTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "1032779192195594884955.png",
+          "path": "1032779192195594884955.png",
+          "type": "Image"
+        },
+        {
+          "name": "45643234947583892400425.png",
+          "path": "45643234947583892400425.png",
+          "type": "Image"
+        },
+        {
+          "name": "95277246016779378718575.png",
+          "path": "95277246016779378718575.png",
+          "type": "Image"
+        },
+        {
+          "name": "995255123263990684794.png",
+          "path": "995255123263990684794.png",
+          "type": "Image"
+        },
+        {
+          "name": "annual20557234422635728.png",
+          "path": "annual20557234422635728.png",
+          "type": "Image"
+        },
+        {
+          "name": "CAEH_Signature35990250794713563.png",
+          "path": "CAEH_Signature35990250794713563.png",
+          "type": "Image"
+        },
+        {
+          "name": "Checklist2238407509333512.png",
+          "path": "Checklist2238407509333512.png",
+          "type": "Image"
+        },
+        {
+          "name": "Entry19826099714584577.png",
+          "path": "Entry19826099714584577.png",
+          "type": "Image"
+        },
+        {
+          "name": "family-icon-5984523299052221.png",
+          "path": "family-icon-5984523299052221.png",
+          "type": "Image"
+        },
+        {
+          "name": "forecast2269053773098435.png",
+          "path": "forecast2269053773098435.png",
+          "type": "Image"
+        },
+        {
+          "name": "forecast8653281291441718.png",
+          "path": "forecast8653281291441718.png",
+          "type": "Image"
+        },
+        {
+          "name": "Homeless13519393988375183.png",
+          "path": "Homeless13519393988375183.png",
+          "type": "Image"
+        },
+        {
+          "name": "homeless7165029815855516.png",
+          "path": "homeless7165029815855516.png",
+          "type": "Image"
+        },
+        {
+          "name": "Houses49119956069530435.png",
+          "path": "Houses49119956069530435.png",
+          "type": "Image"
+        },
+        {
+          "name": "HRIF_Bilingual8548025636952759.png",
+          "path": "HRIF_Bilingual8548025636952759.png",
+          "type": "Image"
+        },
+        {
+          "name": "icons8-tick-485549301269961497.png",
+          "path": "icons8-tick-485549301269961497.png",
+          "type": "Image"
+        },
+        {
+          "name": "icons8-warning-487441537614167261.png",
+          "path": "icons8-warning-487441537614167261.png",
+          "type": "Image"
+        },
+        {
+          "name": "icons8-x-486145930101342061.png",
+          "path": "icons8-x-486145930101342061.png",
+          "type": "Image"
+        },
+        {
+          "name": "logo6559992499040928.png",
+          "path": "logo6559992499040928.png",
+          "type": "Image"
+        },
+        {
+          "name": "Persons17629234049061182.png",
+          "path": "Persons17629234049061182.png",
+          "type": "Image"
+        },
+        {
+          "name": "Picture15760165987845687.png",
+          "path": "Picture15760165987845687.png",
+          "type": "Image"
+        },
+        {
+          "name": "Picture2986312901966792.png",
+          "path": "Picture2986312901966792.png",
+          "type": "Image"
+        },
+        {
+          "name": "planning8464980136187601.png",
+          "path": "planning8464980136187601.png",
+          "type": "Image"
+        },
+        {
+          "name": "QuestionMark05012179682488327.png",
+          "path": "QuestionMark05012179682488327.png",
+          "type": "Image"
+        },
+        {
+          "name": "segmentation5313126154750649.png",
+          "path": "segmentation5313126154750649.png",
+          "type": "Image"
+        },
+        {
+          "name": "upload4658349851327833.png",
+          "path": "upload4658349851327833.png",
+          "type": "Image"
+        },
+        {
+          "name": "youth-icon-2020x2048-ghynvh9s19217040749782677.png",
+          "path": "youth-icon-2020x2048-ghynvh9s19217040749782677.png",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true
+  },
+  "slowDataSourceSettings": {
+    "isCrossHighlightingDisabled": false,
+    "isSlicerSelectionsButtonEnabled": false,
+    "isFilterSelectionsButtonEnabled": false,
+    "isFieldWellButtonEnabled": false,
+    "isApplyAllButtonEnabled": false
+  }
+}

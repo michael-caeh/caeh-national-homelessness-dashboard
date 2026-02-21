@@ -1,0 +1,78 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-CA
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup 'Miscellaneous Feedback'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup Dimensions
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup 'Data Submissions'
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup HRIF
+
+	annotation PBI_QueryGroupOrder = 3
+
+annotation PBI_QueryOrder = ["DimCommunity","DimGender","DimPopulation","DimMetric","FormSubmissions","FactSubmissionValues","FactSubmissionValuesEdit","LastRefreshedTimestamp","Measures Table","SheltersFact","target_population","types_of_shelter","Provinces_Communities","Provincial_average_rent","Provincial_Vacancy_rates","vacancy-rate","average_rent","HRIF_Projects","HRIF_Events","HRIF_ActiveHomelessProjection","HRIF_Objectives","HRIF_Summaries","HRIF_Communities_Data","Query1"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table DimCommunity
+ref table DimGender
+ref table DimPopulation
+ref table DimMetric
+ref table FormSubmissions
+ref table DateTableTemplate_20021054-c089-4cd2-b73b-2a34588a339f
+ref table FactSubmissionValues
+ref table LastRefreshedTimestamp
+ref table 'Measures Table'
+ref table DimCalendar
+ref table SelectedAnalysisAttribute1
+ref table SelectedAnalysisAttribute2
+ref table LocalDateTable_0c1b3ba5-713d-4c88-872e-a7600b59fe67
+ref table DimTimeElapsed
+ref table SheltersFact
+ref table Provinces_Communities
+ref table Provincial_average_rent
+ref table Provincial_Vacancy_rates
+ref table vacancy-rate
+ref table average_rent
+ref table LocalDateTable_5bdd51ee-ef83-4a9c-be90-62edc2167ac9
+ref table CommunityFilter
+ref table HRIF_Projects
+ref table LocalDateTable_7cec3e17-5e74-4b31-ac62-764bb60ac445
+ref table LocalDateTable_631664ec-83f9-40fb-9e02-7441d297ebca
+ref table LocalDateTable_b17bcad7-58ce-4031-b65e-2212bb218cbf
+ref table LocalDateTable_c448ffed-e342-4edd-8f6c-a4514fc7fd7e
+ref table LocalDateTable_6b62fccb-4159-4d1b-ac4a-01b039074068
+ref table LocalDateTable_4389512e-a7fa-47d4-bf52-ae9019362f28
+ref table LocalDateTable_7c38eddb-670e-448b-9908-5b48f84dc08f
+ref table HRIF_Events
+ref table LocalDateTable_1a25c373-c7e2-481d-a5af-cd2fcbcbb123
+ref table HRIF_ActiveHomelessProjection
+ref table HRIF_Objectives
+ref table HRIF_Communities_Data
+ref table HRIF_TimelineControl
+ref table SelectedNbofMonths
+ref table HRIFTool
+ref table 'Community View'
+ref table FactSubmissionValuesEdit
+ref table HRIF_LateBuckets
+ref table StatusPairs
+ref table LocalDateTable_d74104a8-ba7b-4ce0-9c43-7c7f350fd70f
+ref table HRIF_Summaries
+ref table Query1
+
+ref cultureInfo en-US
+

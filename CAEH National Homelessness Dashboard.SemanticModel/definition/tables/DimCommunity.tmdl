@@ -1,0 +1,107 @@
+table DimCommunity
+	lineageTag: 027aa3bf-93c7-417a-8b5a-35a98b0dd1fe
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: b4371da1-936b-4c3a-a2b7-7acd8acd54b9
+		summarizeBy: none
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column name_en
+		dataType: string
+		lineageTag: f5c83c9a-1b3d-4360-9e6d-b74868b75009
+		summarizeBy: none
+		sourceColumn: name_en
+
+		annotation SummarizationSetBy = Automatic
+
+	column province
+		dataType: string
+		lineageTag: d2817fc5-282b-4c71-a516-7fbfbcf808ba
+		summarizeBy: none
+		sourceColumn: province
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country = ```
+			"Canada"
+			
+			```
+		lineageTag: dae3c866-60a2-4af0-a6ed-9ea770b7a580
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column alias_en
+		dataType: string
+		lineageTag: 2e1fc672-b018-420e-a25b-56a9008cdc3e
+		summarizeBy: none
+		sourceColumn: alias_en
+
+		annotation SummarizationSetBy = Automatic
+
+	column report_link
+		dataType: string
+		lineageTag: e53ec680-a88e-447f-9f50-b5cd43d3390a
+		summarizeBy: none
+		sourceColumn: report_link
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 330144a1-251e-4fbc-8219-7f34a9aca704
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column exclude_filter
+		dataType: int64
+		formatString: 0
+		lineageTag: 4f76ceb3-9949-4bda-947f-01bfc105547f
+		summarizeBy: sum
+		sourceColumn: exclude_filter
+
+		annotation SummarizationSetBy = Automatic
+
+	column fsas_serviced
+		dataType: string
+		lineageTag: ddd0f964-9dee-4b83-9212-bf834a239a0d
+		summarizeBy: none
+		sourceColumn: fsas_serviced
+
+		annotation SummarizationSetBy = Automatic
+
+	column report_link_previous
+		dataType: string
+		lineageTag: 77c87231-08e7-4fe2-85d8-f769abe83507
+		summarizeBy: none
+		sourceColumn: report_link_previous
+
+		annotation SummarizationSetBy = Automatic
+
+	column community_size
+		dataType: string
+		lineageTag: 41cc29c7-e759-4ff3-b8d5-f55973cdc103
+		summarizeBy: none
+		sourceColumn: community_size
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimCommunity = m
+		mode: import
+		queryGroup: Dimensions
+		source =
+				let
+				    Source = Sql.Database("caehserver.database.windows.net", "caehdb", [CreateNavigationProperties=false, Query="SELECT #(lf)#(tab)*, #(lf)#(tab)CASE #(lf)#(tab)#(tab)WHEN id IN (-1, 87, 88, 66, 12, 13) THEN 1 #(lf)#(tab)#(tab)ELSE 0 #(lf)#(tab)END AS exclude_filter#(lf)FROM #(lf)#(tab)dim_community"])
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

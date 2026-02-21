@@ -1,0 +1,25 @@
+table CommunityFilter
+	lineageTag: d501244d-cb6f-4c66-ae8e-646775cda2a8
+
+	column Filter
+		lineageTag: 5ea1e530-236c-4381-865c-32c0b05eee6e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Filter]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition CommunityFilter = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Filter", STRING,
+				    {
+				        {"All Communities"},
+				        {"Matching Communities"}
+				    }
+				)
+
+	annotation PBI_Id = 5df6887cc35a4f2f854089c4239c6fec
+

@@ -1,0 +1,90 @@
+table average_rent
+	lineageTag: 1fc98354-1d0b-48a8-9b9a-7992d80f74c1
+
+	column community
+		dataType: string
+		lineageTag: 696aa925-7183-4983-bd3b-13253a316226
+		summarizeBy: none
+		sourceColumn: community
+
+		annotation SummarizationSetBy = Automatic
+
+	column bachelor_value
+		dataType: int64
+		formatString: 0
+		lineageTag: b5c15d8c-29a6-41ed-9409-6ad06583ead2
+		summarizeBy: sum
+		sourceColumn: bachelor_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column one_bedroom_value
+		dataType: int64
+		formatString: 0
+		lineageTag: b761ff40-f72e-4baa-bcbf-6f53fda930f7
+		summarizeBy: sum
+		sourceColumn: one_bedroom_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column two_bedroom_value
+		dataType: int64
+		formatString: 0
+		lineageTag: c91348da-030e-4379-b835-58ef597d5328
+		summarizeBy: sum
+		sourceColumn: two_bedroom_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column three_bedroom_value
+		dataType: int64
+		formatString: 0
+		lineageTag: c512ce6f-6207-426b-b4a2-1416814f51e6
+		summarizeBy: sum
+		sourceColumn: three_bedroom_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_value
+		dataType: int64
+		formatString: 0
+		lineageTag: 72389073-1072-4c01-92fc-e326dae603c3
+		summarizeBy: sum
+		sourceColumn: total_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 977a3272-7eba-4b74-a194-93b93ecbb857
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column province
+		dataType: string
+		lineageTag: 224c3e9e-6f6c-4d38-aa2b-ef19d89282b5
+		summarizeBy: none
+		sourceColumn: province
+
+		annotation SummarizationSetBy = Automatic
+
+	partition average_rent = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Databases("caehserver.database.windows.net"),
+				    caehdb = Source{[Name="caehdb"]}[Data],
+				    dbo_Average_Rent_CMHC = caehdb{[Schema="dbo",Item="Average_Rent_CMHC"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(dbo_Average_Rent_CMHC,{{"bachelor_value", Int64.Type}, {"one_bedroom_value", Int64.Type}, {"two_bedroom_value", Int64.Type}, {"total_value", Int64.Type}, {"three_bedroom_value", Int64.Type}, {"year", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

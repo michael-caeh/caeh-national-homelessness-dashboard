@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "e4375f01b50941d0d202",
+  "position": {
+    "x": 0,
+    "y": 186.8020304568528,
+    "z": 10000,
+    "height": 533.39208360004159,
+    "width": 1280,
+    "tabOrder": 7000
+  },
+  "visualGroup": {
+    "displayName": "sheltergrp",
+    "groupMode": "ScaleMode"
+  },
+  "isHidden": true
+}

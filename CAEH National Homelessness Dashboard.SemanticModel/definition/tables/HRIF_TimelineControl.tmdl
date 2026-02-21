@@ -1,0 +1,17 @@
+table HRIF_TimelineControl
+	lineageTag: 4fe32fea-2c7e-49e5-8679-3335b607c4e7
+
+	column Value
+		lineageTag: 6f2568c7-fd7c-4e6a-b9be-e1b8fcfccc2e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition HRIF_TimelineControl = calculated
+		mode: import
+		source = {"Reset", "12 Months Prior to Start Date" }
+
+	annotation PBI_Id = 004a8384b9334a5d82b3451f9e6c2b85
+

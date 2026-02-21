@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "391356d527b990743140",
+  "position": {
+    "x": 16.6824644549763,
+    "y": 115.260663507109,
+    "z": 25000,
+    "height": 585.40284360189571,
+    "width": 1242.5668785516946,
+    "tabOrder": 29000
+  },
+  "visualGroup": {
+    "displayName": "bachelor average rent",
+    "groupMode": "ScaleMode"
+  },
+  "isHidden": true
+}

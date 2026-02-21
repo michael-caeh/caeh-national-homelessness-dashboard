@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "8d936f531dab3d8c8e56",
+  "position": {
+    "x": 5.3731343283582085,
+    "y": 188.955223880597,
+    "z": 11000,
+    "height": 530.80568720379142,
+    "width": 1268.8888888888891,
+    "tabOrder": 4000
+  },
+  "visualGroup": {
+    "displayName": "bedgrp",
+    "groupMode": "ScaleMode"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "90a035ee2a4050be8644",
+  "position": {
+    "x": 14.328358208955224,
+    "y": 114.6268656716418,
+    "z": 20000,
+    "height": 590.14925373134326,
+    "width": 1245.6716417910447,
+    "tabOrder": 2000
+  },
+  "visualGroup": {
+    "displayName": "2bedroomvacancy",
+    "groupMode": "ScaleMode"
+  },
+  "isHidden": true
+}

@@ -1,0 +1,81 @@
+table Provincial_average_rent
+	lineageTag: eb23e314-62c0-4ced-b64f-7196c8b8d100
+
+	column Province
+		dataType: string
+		lineageTag: c9df52ab-ec65-4e6b-988c-70ed870a65a1
+		summarizeBy: none
+		sourceColumn: Province
+
+		annotation SummarizationSetBy = Automatic
+
+	column bachelor
+		dataType: int64
+		formatString: 0
+		lineageTag: a9c6c025-6574-4443-ab60-319cfa71e37f
+		summarizeBy: sum
+		sourceColumn: bachelor
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'one bedroom'
+		dataType: int64
+		formatString: 0
+		lineageTag: 597278ba-c469-4d34-9734-332fb6833894
+		summarizeBy: sum
+		sourceColumn: one bedroom
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'two bedroom'
+		dataType: int64
+		formatString: 0
+		lineageTag: 48965773-6678-4c7a-a36b-ccc2b50d58e5
+		summarizeBy: sum
+		sourceColumn: two bedroom
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'three bedroom'
+		dataType: int64
+		formatString: 0
+		lineageTag: a29ad3ba-9c5f-4717-80e6-e98d0a43f6d2
+		summarizeBy: sum
+		sourceColumn: three bedroom
+
+		annotation SummarizationSetBy = Automatic
+
+	column total
+		dataType: int64
+		formatString: 0
+		lineageTag: 35840998-bd22-4fc2-b16f-1409349d9a5f
+		summarizeBy: sum
+		sourceColumn: total
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5be22dd9-9bc8-43a8-8b86-a7bf68277c3b
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Provincial_average_rent = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("caehserver.database.windows.net", "caehdb"),
+				    Sheet1_Sheet = Source{[Schema="dbo",Item="ProvincialAR_CMHC"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(Sheet1_Sheet,{{"three bedroom", Int64.Type}, {"two bedroom", Int64.Type}, {"one bedroom", Int64.Type}, {"bachelor", Int64.Type}, {"total", Int64.Type}, {"date", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

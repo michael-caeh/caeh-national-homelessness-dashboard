@@ -1,0 +1,267 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "1379a6a281770495b066",
+  "position": {
+    "x": 0,
+    "y": 5.1979695431471953,
+    "z": 1500,
+    "height": 525.88669555448553,
+    "width": 655.60975609756088,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "esriVisual",
+    "query": {
+      "queryState": {
+        "Location": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SheltersFact"
+                    }
+                  },
+                  "Property": "geo"
+                }
+              },
+              "queryRef": "Fact.geo",
+              "nativeQueryRef": "geo"
+            }
+          ]
+        },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SheltersFact"
+                    }
+                  },
+                  "Property": "Total Recent Shelters"
+                }
+              },
+              "queryRef": "Fact.Total Recent Shelters",
+              "nativeQueryRef": "Total Recent Shelters"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "SheltersFact"
+                  }
+                },
+                "Property": "Total Recent Shelters"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "mapTools": [
+        {
+          "properties": {
+            "basemaps": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "geometryCache": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"key\":\"cachedgeocode@@ca\",\"compressionMethod\":\"pako\",\"data\":\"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\"}'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "mapObject": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"portalUrl\":\"https://www.arcgis.com\",\"version\":\"2.4\",\"isAuthorNamedUser\":false,\"map\":{\"webmap\":{\"is3d\":false,\"itemData\":{\"operationalLayers\":[{\"id\":\"1950590255e-layer-48\",\"visibility\":true,\"opacity\":1,\"minScale\":0,\"maxScale\":0,\"refreshInterval\":0,\"title\":\"Provinces and Territories of Canada - copy\",\"url\":\"https://services.arcgis.com/zmLUiqh7X11gGV2d/arcgis/rest/services/Canada_Provinical_boundaries_generalized/FeatureServer/0\",\"itemId\":\"875dd9aabc7f49cdacf86a58161ce9b0\",\"origItemId\":\"875dd9aabc7f49cdacf86a58161ce9b0\",\"layerType\":\"ArcGISFeatureLayer\",\"isTable\":false,\"popupEnabled\":true,\"disablePopup\":false,\"esriMaps\":{\"customProps\":null,\"isTimeEnabled\":\"false\",\"isAnalysisLayer\":null,\"analysisType\":null,\"layerJoinSettings\":null,\"clusterInfo\":null,\"filteredRenderer\":null,\"lastShareInfo\":null},\"effect\":null,\"timeInfo\":null,\"showLabels\":true,\"popupInfo\":{\"popupElements\":[{\"type\":\"fields\"},{\"type\":\"attachments\",\"displayType\":\"auto\"}],\"showAttachments\":true,\"fieldInfos\":[{\"fieldName\":\"FID\",\"format\":{\"digitSeparator\":true,\"places\":0},\"isEditable\":false,\"label\":\"FID\",\"tooltip\":\"\",\"visible\":false},{\"fieldName\":\"OBJECTID\",\"format\":{\"digitSeparator\":true,\"places\":0},\"isEditable\":true,\"label\":\"OBJECTID\",\"tooltip\":\"\",\"visible\":false},{\"fieldName\":\"type\",\"isEditable\":true,\"label\":\"type\",\"tooltip\":\"\",\"visible\":false},{\"fieldName\":\"type_en\",\"isEditable\":true,\"label\":\"type_en\",\"tooltip\":\"\",\"visible\":false},{\"fieldName\":\"Shape_Leng\",\"format\":{\"digitSeparator\":true,\"places\":2},\"isEditable\":true,\"label\":\"Shape_Leng\",\"tooltip\":\"\",\"visible\":false},{\"fieldName\":\"Shape_Area\",\"format\":{\"digitSeparator\":true,\"places\":2},\"isEditable\":true,\"label\":\"Shape_Area\",\"tooltip\":\"\",\"visible\":false},{\"fieldName\":\"Name_EN\",\"isEditable\":true,\"label\":\"English Name\",\"tooltip\":\"\",\"visible\":true},{\"fieldName\":\"Nom_Fr\",\"isEditable\":true,\"label\":\"French Name\",\"tooltip\":\"\",\"visible\":true},{\"fieldName\":\"postal\",\"isEditable\":true,\"label\":\"Abbreviation\",\"tooltip\":\"\",\"visible\":true}],\"title\":\"{Name_EN}\",\"actions\":[]},\"layerDefinition\":{\"objectIdField\":\"FID\",\"fields\":[{\"alias\":\"FID\",\"defaultValue\":null,\"editable\":false,\"name\":\"FID\",\"nullable\":false,\"type\":\"esriFieldTypeOID\"},{\"alias\":\"postal\",\"defaultValue\":null,\"editable\":true,\"length\":10,\"name\":\"postal\",\"nullable\":true,\"type\":\"esriFieldTypeString\"},{\"alias\":\"Nom_Fr\",\"defaultValue\":null,\"editable\":true,\"length\":50,\"name\":\"Nom_Fr\",\"nullable\":true,\"type\":\"esriFieldTypeString\"},{\"alias\":\"Name_EN\",\"defaultValue\":null,\"editable\":true,\"length\":254,\"name\":\"Name_EN\",\"nullable\":true,\"type\":\"esriFieldTypeString\"},{\"alias\":\"Shape_Leng\",\"defaultValue\":null,\"editable\":true,\"name\":\"Shape_Leng\",\"nullable\":true,\"type\":\"esriFieldTypeDouble\"},{\"alias\":\"Shape_Area\",\"defaultValue\":null,\"editable\":true,\"name\":\"Shape_Area\",\"nullable\":true,\"type\":\"esriFieldTypeDouble\"},{\"alias\":\"Shape__Area\",\"defaultValue\":null,\"editable\":false,\"name\":\"Shape__Area\",\"nullable\":true,\"type\":\"esriFieldTypeDouble\"},{\"alias\":\"Shape__Length\",\"defaultValue\":null,\"editable\":false,\"name\":\"Shape__Length\",\"nullable\":true,\"type\":\"esriFieldTypeDouble\"}],\"geometryType\":\"polygon\",\"drawingInfo\":{\"renderer\":{\"type\":\"uniqueValue\",\"visualVariables\":[{\"type\":\"transparencyInfo\",\"field\":\"Shape_Area\",\"normalizationField\":\"Shape__Length\",\"stops\":[{\"label\":\"9028.506199772972\",\"transparency\":60,\"value\":9028.506199772972},{\"label\":\"317112.7131308566\",\"transparency\":0,\"value\":317112.7131308566}]}],\"field1\":\"Name_EN\",\"defaultLabel\":\"Other\",\"defaultSymbol\":{\"type\":\"esriSFS\",\"color\":[170,170,170,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"uniqueValueGroups\":[{\"classes\":[{\"label\":\"Alberta\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[0,127,217,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"values\":[[\"Alberta\"]]},{\"label\":\"British Columbia\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[68,61,191,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"values\":[[\"British Columbia\"]]},{\"label\":\"Manitoba\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[136,31,197,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"values\":[[\"Manitoba\"]]},{\"label\":\"New Brunswick\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[191,0,191,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"values\":[[\"New Brunswick\"]]},{\"label\":\"Newfoundland & Labrador\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[212,63,112,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"values\":[[\"Newfoundland & Labrador\"]]},{\"label\":\"Northwest Territories\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[217,135,76,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"values\":[[\"Northwest Territories\"]]},{\"label\":\"Nova Scotia\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[182,161,53,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"values\":[[\"Nova Scotia\"]]},{\"label\":\"Nunavut\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[173,191,39,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"values\":[[\"Nunavut\"]]},{\"label\":\"Ontario\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[196,220,102,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"values\":[[\"Ontario\"]]},{\"label\":\"Prince Edward Island\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[235,228,152,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"values\":[[\"Prince Edward Island\"]]}]}],\"uniqueValueInfos\":[{\"label\":\"Alberta\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[0,127,217,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"value\":\"Alberta\"},{\"label\":\"British Columbia\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[68,61,191,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"value\":\"British Columbia\"},{\"label\":\"Manitoba\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[136,31,197,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"value\":\"Manitoba\"},{\"label\":\"New Brunswick\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[191,0,191,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"value\":\"New Brunswick\"},{\"label\":\"Newfoundland & Labrador\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[212,63,112,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"value\":\"Newfoundland & Labrador\"},{\"label\":\"Northwest Territories\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[217,135,76,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"value\":\"Northwest Territories\"},{\"label\":\"Nova Scotia\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[182,161,53,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"value\":\"Nova Scotia\"},{\"label\":\"Nunavut\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[173,191,39,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"value\":\"Nunavut\"},{\"label\":\"Ontario\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[196,220,102,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"value\":\"Ontario\"},{\"label\":\"Prince Edward Island\",\"symbol\":{\"type\":\"esriSFS\",\"color\":[235,228,152,255],\"outline\":{\"type\":\"esriSLS\",\"color\":[153,153,153,64],\"width\":0.75,\"style\":\"esriSLSSolid\"},\"style\":\"esriSFSSolid\"},\"value\":\"Prince Edward Island\"}]},\"transparency\":0},\"featureReduction\":null,\"minScale\":0,\"maxScale\":0,\"definitionExpression\":null,\"templates\":[{\"name\":\"New Feature\",\"description\":\"\",\"drawingTool\":\"esriFeatureEditToolPolygon\",\"prototype\":{\"attributes\":{\"OBJECTID\":null,\"type\":null,\"type_en\":null,\"postal\":null,\"Shape_Leng\":null,\"Shape_Area\":null,\"Name_EN\":null,\"Nom_Fr\":null}}}],\"elevationInfo\":null},\"type\":\"feature\"},{\"id\":\"MyLayer\",\"visibility\":true,\"opacity\":1,\"minScale\":0,\"maxScale\":0,\"refreshInterval\":0,\"title\":\"geo\",\"objectIdField\":\"objectId\",\"type\":\"DataLayer\",\"layerType\":\"ArcGISFeatureLayer\",\"popupEnabled\":true,\"disablePopup\":false,\"visible\":true,\"geometryType\":\"point\",\"source\":[{\"attributes\":{},\"geometry\":{\"x\":0,\"y\":0,\"type\":\"point\",\"spatialReference\":{\"latestWkid\":3857,\"wkid\":102100}}}],\"spatialReference\":{\"latestWkid\":3857,\"wkid\":102100},\"esriMaps\":{\"customProps\":null,\"isTimeEnabled\":\"false\",\"clusterInfo\":null,\"filteredRenderer\":null,\"lastShareInfo\":null},\"timeInfo\":null,\"showLabels\":false,\"featureCollection\":{\"layers\":[{\"popupInfo\":{\"popupElements\":[{\"type\":\"fields\",\"fieldInfos\":[{\"fieldName\":\"Fact_Total_20Recent_20Shelters\",\"format\":{\"digitSeparator\":true,\"places\":0},\"isEditable\":true,\"label\":\"Total Recent Shelters\",\"tooltip\":\"\",\"visible\":true},{\"fieldName\":\"Fact_geo\",\"isEditable\":true,\"label\":\"geo\",\"tooltip\":\"\",\"visible\":true},{\"fieldName\":\"ROW_ID\",\"format\":{\"digitSeparator\":true,\"places\":0},\"isEditable\":true,\"label\":\"ROW_ID\",\"tooltip\":\"\",\"visible\":true}]}],\"expressionInfos\":[],\"fieldInfos\":[{\"fieldName\":\"Fact_Total_20Recent_20Shelters\",\"format\":{\"digitSeparator\":true,\"places\":0},\"isEditable\":true,\"label\":\"Total Recent Shelters\",\"tooltip\":\"\",\"visible\":true},{\"fieldName\":\"Fact_geo\",\"isEditable\":true,\"label\":\"geo\",\"tooltip\":\"\",\"visible\":true},{\"fieldName\":\"ROW_ID\",\"format\":{\"digitSeparator\":true,\"places\":0},\"isEditable\":true,\"label\":\"ROW_ID\",\"tooltip\":\"\",\"visible\":true}],\"title\":\"\",\"actions\":[]},\"effect\":null,\"layerDefinition\":{\"objectIdField\":\"objectId\",\"fields\":[{\"alias\":\"objectId\",\"editable\":false,\"name\":\"objectId\",\"nullable\":false,\"type\":\"esriFieldTypeOID\"},{\"alias\":\"Total Recent Shelters\",\"editable\":true,\"name\":\"Fact_Total_20Recent_20Shelters\",\"nullable\":true,\"type\":\"esriFieldTypeInteger\"},{\"alias\":\"geo\",\"editable\":true,\"length\":-1,\"name\":\"Fact_geo\",\"nullable\":true,\"type\":\"esriFieldTypeString\"},{\"alias\":\"ROW_ID\",\"editable\":true,\"name\":\"ROW_ID\",\"nullable\":true,\"type\":\"esriFieldTypeInteger\"}],\"geometryType\":\"point\",\"drawingInfo\":{\"renderer\":{\"authoringInfo\":{\"classificationMethod\":\"esriClassifyNaturalBreaks\",\"type\":\"classedSize\"},\"type\":\"classBreaks\",\"visualVariables\":[],\"classBreakInfos\":[{\"classMaxValue\":4,\"symbol\":{\"type\":\"esriSMS\",\"color\":[230,108,55,255],\"angle\":0,\"xoffset\":0,\"yoffset\":0,\"size\":3,\"style\":\"esriSMSCircle\",\"outline\":{\"type\":\"esriSLS\",\"color\":[255,255,255,204],\"width\":1,\"style\":\"esriSLSSolid\"}}},{\"classMaxValue\":11,\"symbol\":{\"type\":\"esriSMS\",\"color\":[230,108,55,255],\"angle\":0,\"xoffset\":0,\"yoffset\":0,\"size\":9.75,\"style\":\"esriSMSCircle\",\"outline\":{\"type\":\"esriSLS\",\"color\":[255,255,255,204],\"width\":1,\"style\":\"esriSLSSolid\"}}},{\"classMaxValue\":28,\"symbol\":{\"type\":\"esriSMS\",\"color\":[230,108,55,255],\"angle\":0,\"xoffset\":0,\"yoffset\":0,\"size\":16.5,\"style\":\"esriSMSCircle\",\"outline\":{\"type\":\"esriSLS\",\"color\":[255,255,255,204],\"width\":1,\"style\":\"esriSLSSolid\"}}},{\"classMaxValue\":47,\"symbol\":{\"type\":\"esriSMS\",\"color\":[230,108,55,255],\"angle\":0,\"xoffset\":0,\"yoffset\":0,\"size\":23.25,\"style\":\"esriSMSCircle\",\"outline\":{\"type\":\"esriSLS\",\"color\":[255,255,255,204],\"width\":1,\"style\":\"esriSLSSolid\"}}},{\"classMaxValue\":91,\"symbol\":{\"type\":\"esriSMS\",\"color\":[230,108,55,255],\"angle\":0,\"xoffset\":0,\"yoffset\":0,\"size\":30,\"style\":\"esriSMSCircle\",\"outline\":{\"type\":\"esriSLS\",\"color\":[255,255,255,204],\"width\":1,\"style\":\"esriSLSSolid\"}}}],\"defaultLabel\":\"Other\",\"defaultSymbol\":{\"type\":\"esriSMS\",\"color\":[128,128,128,255],\"angle\":0,\"xoffset\":0,\"yoffset\":0,\"size\":3,\"style\":\"esriSMSCircle\",\"outline\":{\"type\":\"esriSLS\",\"color\":[255,255,255,64],\"width\":0.75,\"style\":\"esriSLSSolid\"}},\"field\":\"Fact_Total_20Recent_20Shelters\",\"minValue\":1},\"transparency\":0},\"featureReduction\":null,\"locationProvider\":{\"type\":\"cachedgeocode\",\"sourceCountry\":\"CA\",\"targetSR\":102100,\"lookupFields\":[{\"lookupField\":\"SingleLine\",\"outField\":\"Fact_geo\"}],\"geocodeServiceUrl\":\"https://utility.arcgis.com/usrsvcs/appservices/L7zl5sI0W1hBHWRI/rest/services/World/GeocodeServer\"},\"minScale\":0,\"maxScale\":0,\"definitionExpression\":null,\"templates\":[{\"name\":\"New Feature\",\"description\":\"\",\"prototype\":{\"attributes\":{\"Fact_Total_20Recent_20Shelters\":null,\"Fact_geo\":null,\"ROW_ID\":null}}}],\"elevationInfo\":null,\"name\":\"geo\",\"type\":\"DataLayer\",\"queryParameters\":{\"tableId\":\"\"}},\"featureSet\":{\"features\":[{\"attributes\":{},\"geometry\":{\"x\":0,\"y\":0,\"type\":\"point\",\"spatialReference\":{\"latestWkid\":3857,\"wkid\":102100}}}]}}]}}],\"tables\":[],\"baseMap\":{\"baseMapLayers\":[{\"id\":\"VectorTile_1970\",\"opacity\":1,\"title\":\"Light Gray Base\",\"visibility\":true,\"layerType\":\"VectorTileLayer\",\"styleUrl\":\"https://cdn.arcgis.com/sharing/rest/content/items/291da5eab3a0412593b66d384379f89f/resources/styles/root.json\"}],\"title\":\"Light Gray Canvas\"},\"version\":\"2.26\",\"authoringApp\":\"ArcGIS for Power BI\",\"bookmarks\":[],\"initialState\":{\"viewpoint\":{\"targetGeometry\":{\"spatialReference\":{\"latestWkid\":3857,\"wkid\":102100},\"xmin\":23303634.308634795,\"ymin\":2207492.2087219898,\"xmax\":35944484.29832082,\"ymax\":12304517.897078013}}}}},\"webmapExtensions\":{\"format\":2}},\"embedCheckPassed\":false}'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'sheltersmap'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "ThemeDataColor": {
+                      "ColorId": 0,
+                      "Percent": -0.3
+                    }
+                  }
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'69f7c630e947d0ea6270'"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Canvas'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "parentGroupName": "e4375f01b50941d0d202",
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "2358eb671227b111b940",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "SheltersFact"
+              }
+            },
+            "Property": "target_population"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "s",
+              "Entity": "SheltersFact",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Not": {
+                  "Expression": {
+                    "In": {
+                      "Expressions": [
+                        {
+                          "Column": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Source": "s"
+                              }
+                            },
+                            "Property": "target_population"
+                          }
+                        }
+                      ],
+                      "Values": [
+                        [
+                          {
+                            "Literal": {
+                              "Value": "'target population'"
+                            }
+                          }
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User",
+        "objects": {
+          "general": [
+            {
+              "properties": {
+                "isInvertedSelectionMode": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "true"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "c3f6d8847200d5adac3d",
+  "position": {
+    "x": 19,
+    "y": 112.38433680398373,
+    "z": 23000,
+    "height": 587.61566319601627,
+    "width": 1240.8510638297871,
+    "tabOrder": 26000
+  },
+  "visualGroup": {
+    "displayName": "2bedroomaveragerent",
+    "groupMode": "ScaleMode"
+  },
+  "isHidden": true
+}

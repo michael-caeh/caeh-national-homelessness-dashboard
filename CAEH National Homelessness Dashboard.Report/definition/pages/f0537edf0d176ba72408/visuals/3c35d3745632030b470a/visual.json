@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "3c35d3745632030b470a",
+  "position": {
+    "x": 0,
+    "y": 29.475686874295675,
+    "z": 3000,
+    "height": 692.09482773453533,
+    "width": 1280.6818181818182,
+    "tabOrder": 4000
+  },
+  "visualGroup": {
+    "displayName": "general progress chart",
+    "groupMode": "ScaleMode"
+  },
+  "parentGroupName": "ce02a4d023562e4ca150"
+}

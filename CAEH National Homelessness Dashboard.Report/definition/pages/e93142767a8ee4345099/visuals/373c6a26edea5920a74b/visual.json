@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "373c6a26edea5920a74b",
+  "position": {
+    "x": 20,
+    "y": 120.02079395085066,
+    "z": 24000,
+    "height": 581.9792060491493,
+    "width": 1235.4782608695652,
+    "tabOrder": 27000
+  },
+  "visualGroup": {
+    "displayName": "3bedroom average rent",
+    "groupMode": "ScaleMode"
+  },
+  "isHidden": true
+}

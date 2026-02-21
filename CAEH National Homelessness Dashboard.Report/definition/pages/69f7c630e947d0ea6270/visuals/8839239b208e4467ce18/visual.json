@@ -1,0 +1,34 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "8839239b208e4467ce18",
+  "position": {
+    "x": 228.72607510408483,
+    "y": 237.19631621331132,
+    "z": 62000,
+    "height": 25.789473684210527,
+    "width": 24.210526315789476,
+    "tabOrder": 62000
+  },
+  "visual": {
+    "visualType": "image",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "imageUrl": {
+              "expr": {
+                "ResourcePackageItem": {
+                  "PackageName": "RegisteredResources",
+                  "PackageType": 1,
+                  "ItemName": "youth-icon-2020x2048-ghynvh9s19217040749782677.png"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "howCreated": "InsertVisualButton"
+}

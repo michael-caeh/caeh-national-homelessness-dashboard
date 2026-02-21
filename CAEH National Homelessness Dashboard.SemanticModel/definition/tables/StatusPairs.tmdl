@@ -1,0 +1,279 @@
+table StatusPairs
+	lineageTag: 496d295e-9a5b-4af0-ae3d-bac9c3de8a4a
+
+	measure 'Count of Communities' = ```
+			
+			VAR ps  = SELECTEDVALUE ( StatusPairs[ProjectStatus] )
+			VAR pas = SELECTEDVALUE ( StatusPairs[ActiveStatus] )
+			
+			VAR Base =
+			    ADDCOLUMNS (
+			        SUMMARIZE (
+			            FILTER (
+			                ALLSELECTED ( HRIF_Projects ),
+			                HRIF_Projects[community_id] <> 87 &&
+			                HRIF_Projects[confirmed] = TRUE
+			            ),
+			            HRIF_Projects[composite_key],
+			            HRIF_Projects[Community_Name]
+			        ),
+			        "ProjectStatus", CALCULATE ( MAX ( HRIF_Projects[status] ) ),
+			        "ActiveStatus", [Active Status]
+			    )
+			
+			VAR cnt =
+			    COUNTROWS (
+			        DISTINCT (
+			            SELECTCOLUMNS (
+			                FILTER ( Base, [ProjectStatus] = ps && [ActiveStatus] = pas ),
+			                "nm", [Community_Name]
+			            )
+			        )
+			    )
+			
+			RETURN
+			IF ( cnt = 0, BLANK(), cnt )
+			
+			```
+		formatString: 0
+		lineageTag: 2cdd1c00-13e8-4467-935c-e07ed5a5a00d
+
+	measure Communities = ```
+			
+			VAR ps  = SELECTEDVALUE ( StatusPairs[ProjectStatus] )
+			VAR pas = SELECTEDVALUE ( StatusPairs[ActiveStatus] )
+			
+			VAR Base =
+			    ADDCOLUMNS (
+			        SUMMARIZE (
+			            FILTER (
+			                ALLSELECTED ( HRIF_Projects ),
+			                HRIF_Projects[community_id] <> 87 &&
+			                HRIF_Projects[confirmed] = TRUE
+			            ),
+			            HRIF_Projects[composite_key],
+			            HRIF_Projects[Community_Name]
+			        ),
+			        "ProjectStatus", CALCULATE ( MAX ( HRIF_Projects[status] ) ),
+			        "ActiveStatus", [Active Status]
+			    )
+			
+			VAR rows1 =
+			    FILTER ( Base, [ProjectStatus] = ps && [ActiveStatus] = pas )
+			
+			VAR names =
+			    DISTINCT ( SELECTCOLUMNS ( rows1, "nm", [Community_Name] ) )
+			
+			VAR txt =
+			    CONCATENATEX ( names, [nm], UNICHAR(10), [nm], ASC )
+			
+			RETURN
+			IF ( txt = BLANK(), BLANK(), txt )
+			
+			```
+		lineageTag: d2be627f-b948-4d74-ab68-4809ef456a4f
+
+	measure 'Show Row' = ```
+			
+			IF ( [Count of Communities] > 0, 1, BLANK() )
+			
+			```
+		formatString: 0
+		lineageTag: 40004192-8122-44cd-ae4c-9d681d6d264e
+
+	column ProjectStatus
+		lineageTag: 394247d8-9d0e-479f-86c6-f8ce5534894b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ProjectStatus]
+
+		annotation SummarizationSetBy = Automatic
+
+	column ActiveStatus
+		lineageTag: 7112c99b-f573-4b32-85db-c71d6d0019f3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ActiveStatus]
+
+		annotation SummarizationSetBy = Automatic
+
+	column ThermoColor = ```
+			
+			VAR ps = [ProjectStatus]
+			VAR asp = [ActiveStatus]   -- long narrative text with emojis
+			
+			/* Score project-status (data-point status) exactly */
+			VAR pScore =
+			    SWITCH ( ps,
+			        "On Track - Aim met",        3,
+			        "Improvement from Baseline", 2,
+			        "Off Track from Baseline",   1,
+			        0
+			    )
+			
+			/* Score active-status EXACTLY by full text (during + ended + special) */
+			VAR aScore =
+			    SWITCH ( asp,
+			        /* --- DURING PROJECT --- */
+			        "✅ ⬇️ Reduction since start and lower than projection with HRIF & without HRIF",               4,
+			        "🌟 ⬇️ Reduction since start; between projections (higher than with HRIF, lower than without HRIF)", 3,
+			        "↘️ ⬇️ Reduction since start, but higher than projection with HRIF & without HRIF",             2,
+			
+			        "ℹ️ No net change vs start, lower than projection with and without HRIF",                       4,
+			        "ℹ️ No net change vs start; between projections (higher than with HRIF, lower than without HRIF)", 3,
+			        "ℹ️ No net change vs start and higher than projection with and without HRIF",                   1,
+			
+			        "⚠️ ⬆️ Increase since start, yet lower than projection with and without HRIF",                  2,
+			        "⚠️ ⬆️ Increase since start; between projections (higher than with HRIF, lower than without HRIF)", 1,
+			        "❌ ⬆️ Increase since start and higher than projection with HRIF & without HRIF",               1,
+			
+			        /* --- ENDED PROJECT (treat same as their during equivalents) --- */
+			        "✅ Project ended: reduction since start and lower than projection with HRIF & without HRIF",   4,
+			        "👍 Project ended: reduction since start; between projections (higher than with HRIF, lower than without HRIF)", 3,
+			        "👍 Project ended: reduction since start, but higher than projection with HRIF & without HRIF", 2,
+			
+			        "ℹ️ Project ended: no net change vs start, lower than projection with HRIF & without HRIF",     3,
+			        "ℹ️ Project ended: no net change vs start; between projections (higher than with HRIF, lower than without HRIF)", 2,
+			        "ℹ️ Project ended: no net change vs start, higher than projection withHRIF & without HRIF",    1,
+			
+			        "⚠️ Project ended: increase since start, yet lower than projection with HRIF & without HRIF",   2,
+			        "⚠️ Project ended: increase since start; between projections (higher than with HRIF, lower than without HRIF)", 1,
+			        "❌ Project ended: increase since start and higher than projection with HRIF & without HRIF",    1,
+			
+			        /* --- SPECIAL CASES → neutral/grey --- */
+			        "🕒 Project has not started yet", 0,
+			        "❔ Data unavailable",            0,
+			
+			        /* fallback if a new string appears */
+			        0
+			    )
+			
+			VAR total = pScore + aScore    /* range: 0..6 (higher = better) */
+			
+			RETURN
+			SWITCH ( total,
+			  
+			    7, "#7bd48d",   -- muted green
+			    6, "#6aa84f",   -- standard green but not too bright
+			    5, "#eab308",   -- amber (attention)
+			    4, "#f97316",   -- orange (warning)
+			    3, "#dc2626",   -- red (critical)
+			    2, "#991b1b",   -- dark red (severe)
+			       "#9ca3af"    -- 0 or unknown → grey
+			)
+			
+			```
+		lineageTag: bb22146d-9dc7-47e5-bdd6-4c523531fea5
+		summarizeBy: none
+		sortByColumn: ThermoOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column ThermoOrder = ```
+			
+			VAR ps = [ProjectStatus]
+			VAR asp = [ActiveStatus]
+			
+			VAR pScore =
+			    SWITCH ( ps,
+			        "On Track - Aim met",        3,
+			        "Improvement from Baseline", 2,
+			        "Off Track from Baseline",   1,
+			        0
+			    )
+			VAR aScore =
+			    SWITCH ( asp,
+			        /* --- DURING PROJECT --- */
+			        "✅ ⬇️ Reduction since start and lower than projection with HRIF & without HRIF",               4,
+			        "🌟 ⬇️ Reduction since start; between projections (higher than with HRIF, lower than without HRIF)", 3,
+			        "↘️ ⬇️ Reduction since start, but higher than projection with HRIF & without HRIF",             2,
+			
+			        "ℹ️ No net change vs start, lower than projection with and without HRIF",                       4,
+			        "ℹ️ No net change vs start; between projections (higher than with HRIF, lower than without HRIF)", 3,
+			        "ℹ️ No net change vs start and higher than projection with and without HRIF",                   1,
+			
+			        "⚠️ ⬆️ Increase since start, yet lower than projection with and without HRIF",                  2,
+			        "⚠️ ⬆️ Increase since start; between projections (higher than with HRIF, lower than without HRIF)", 1,
+			        "❌ ⬆️ Increase since start and higher than projection with HRIF & without HRIF",               1,
+			
+			        /* --- ENDED PROJECT (treat same as their during equivalents) --- */
+			        "✅ Project ended: reduction since start and lower than projection with HRIF & without HRIF",   4,
+			        "👍 Project ended: reduction since start; between projections (higher than with HRIF, lower than without HRIF)", 3,
+			        "👍 Project ended: reduction since start, but higher than projection with HRIF & without HRIF", 2,
+			
+			        "ℹ️ Project ended: no net change vs start, lower than projection with HRIF & without HRIF",     3,
+			        "ℹ️ Project ended: no net change vs start; between projections (higher than with HRIF, lower than without HRIF)", 2,
+			        "ℹ️ Project ended: no net change vs start, higher than projection withHRIF & without HRIF",    1,
+			
+			        "⚠️ Project ended: increase since start, yet lower than projection with HRIF & without HRIF",   2,
+			        "⚠️ Project ended: increase since start; between projections (higher than with HRIF, lower than without HRIF)", 1,
+			        "❌ Project ended: increase since start and higher than projection with HRIF & without HRIF",    1,
+			
+			        /* --- SPECIAL CASES → neutral/grey --- */
+			        "🕒 Project has not started yet", 0,
+			        "❔ Data unavailable",            0,
+			
+			        /* fallback if a new string appears */
+			        0
+			    )
+			VAR total = pScore + aScore
+			RETURN IF ( total = 0, 0, total )
+			
+			```
+		formatString: 0
+		lineageTag: 090caebd-a279-4cc8-a7c5-dacffd3a6d9d
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column PairLabel = ```
+			
+			VAR icon =
+			    SWITCH(
+			        [ProjectStatus],
+			        "On Track - Aim met",        "✅",
+			        "Improvement from Baseline", "🟡",
+			        "Off Track from Baseline",   "❌",
+			        "•"
+			    )
+			RETURN
+			icon & "  Data Point: " & [ProjectStatus] &
+			"  |  Active Homelessness: " & [ActiveStatus]
+			
+			```
+		lineageTag: f314a754-add5-40b6-91fe-3af6a83dddb4
+		summarizeBy: none
+		sortByColumn: ThermoOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition StatusPairs = calculated
+		mode: import
+		source = ```
+				
+				VAR Base =
+				    ADDCOLUMNS (
+				        SUMMARIZE (
+				            FILTER (
+				                HRIF_Projects,
+				                HRIF_Projects[community_id] <> 87 &&
+				                HRIF_Projects[confirmed] = TRUE
+				            ),
+				            HRIF_Projects[composite_key]
+				        ),
+				        "ProjectStatus", CALCULATE ( MAX ( HRIF_Projects[status] ) ),
+				        "ActiveStatus", [Active Status]
+				    )
+				RETURN
+				DISTINCT (
+				    SELECTCOLUMNS (
+				        Base,
+				        "ProjectStatus", [ProjectStatus],
+				        "ActiveStatus", [ActiveStatus]
+				    )
+				)
+				
+				```
+
+	annotation PBI_Id = cd5d18db8c084910b27e5c71ac209eac
+

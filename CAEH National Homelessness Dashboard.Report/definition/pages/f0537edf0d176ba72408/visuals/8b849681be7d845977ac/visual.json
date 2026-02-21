@@ -1,0 +1,643 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "8b849681be7d845977ac",
+  "position": {
+    "x": 1.7066666666666668,
+    "y": 256.8948277345354,
+    "z": 1000,
+    "height": 435.2,
+    "width": 1274.88,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "HRIF_Projects"
+                    }
+                  },
+                  "Property": "Community_Name"
+                }
+              },
+              "queryRef": "HRIF_Projects.Community_Name",
+              "nativeQueryRef": "Community",
+              "active": true,
+              "displayName": "Community"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Project Start Date"
+                }
+              },
+              "queryRef": "Measures Table.Project Start Date",
+              "nativeQueryRef": "Project Start Date"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "HRIF_Projects"
+                        }
+                      },
+                      "Property": "Pop_Subpop_Name"
+                    }
+                  },
+                  "Function": 3
+                }
+              },
+              "queryRef": "Min(HRIF_Projects.Pop_Subpop_Name)",
+              "nativeQueryRef": "Target Population",
+              "displayName": "Target Population"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "HRIF_Projects"
+                        }
+                      },
+                      "Property": "Metric_Name"
+                    }
+                  },
+                  "Function": 3
+                }
+              },
+              "queryRef": "Min(HRIF_Projects.Metric_Name)",
+              "nativeQueryRef": "Target Data Point",
+              "displayName": "Target Data Point"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "HRIF Project Status"
+                }
+              },
+              "queryRef": "Measures Table.HRIF Project Status",
+              "nativeQueryRef": "HRIF Data Point Status",
+              "displayName": "HRIF Data Point Status"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "HRIF_Projects"
+                        }
+                      },
+                      "Property": "status"
+                    }
+                  },
+                  "Function": 3
+                }
+              },
+              "queryRef": "Min(HRIF_Projects.status)",
+              "nativeQueryRef": "Data Point vs Baseline",
+              "displayName": "Data Point vs Baseline"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Active Homelessness Status"
+                }
+              },
+              "queryRef": "Measures Table.Active Homelessness Status",
+              "nativeQueryRef": "Active Homelessness Status"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "% Change Since Start"
+                }
+              },
+              "queryRef": "Measures Table.Change Since Implementation",
+              "nativeQueryRef": "% Change Since Project Start",
+              "displayName": "% Change Since Project Start"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Expected vs Actual (Active Homelessness - Last Month)"
+                }
+              },
+              "queryRef": "Measures Table.Expected vs Actual (Active Homelessness - Last Month)",
+              "nativeQueryRef": "Actual vs Projected (Active Homelessness - Latest Month)",
+              "displayName": "Actual vs Projected (Active Homelessness - Latest Month)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "HRIF Latest Aggregate"
+                }
+              },
+              "queryRef": "Measures Table.HRIF Latest Aggregate",
+              "nativeQueryRef": "Latest Submitted Data Point Value",
+              "displayName": "Latest Submitted Data Point Value"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "HRIF_Projects"
+                        }
+                      },
+                      "Property": "monthly_aim"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(HRIF_Projects.monthly_aim)",
+              "nativeQueryRef": "Monthly Aim",
+              "displayName": "Monthly Aim"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "HRIF_Projects"
+                        }
+                      },
+                      "Property": "avg_project_metric_12months"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(HRIF_Projects.avg_project_metric_12months)",
+              "nativeQueryRef": "Data Point Baseline",
+              "displayName": "Data Point Baseline"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "HRIF_Projects"
+                        }
+                      },
+                      "Property": "avg_per_month_after_start"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(HRIF_Projects.avg_per_month_after_start)",
+              "nativeQueryRef": "Average Data Point",
+              "displayName": "Average Data Point"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures Table"
+                    }
+                  },
+                  "Property": "Project End Date"
+                }
+              },
+              "queryRef": "Measures Table.Project End Date",
+              "nativeQueryRef": "Project End Date"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Measures Table"
+                  }
+                },
+                "Property": "HRIF Project Status"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "grid": [
+        {
+          "properties": {
+            "gridHorizontalWeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "4D"
+                }
+              }
+            },
+            "gridVertical": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "gridVerticalWeight": {
+              "expr": {
+                "Literal": {
+                  "Value": "3D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {}
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "139.15502235981623D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Measures Table.HRIF Project Status"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "201.36363330652887D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "HRIF_Projects.Pop_Subpop_Name"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "192.50000048165373D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "HRIF_Projects.Metric_Name"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "100.91510082441047D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sum(HRIF_Projects.avg_per_month_after_start)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "113.3503075470389D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Measures Table.HRIF Latest Aggregate"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "181.93020193355665D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Measures Table.Active Homelessness Status"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "137.33265437768034D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Measures Table.Change Since Implementation"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "83.80773564661727D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sum(HRIF_Projects.avg_project_metric_12months)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "100.76296127453784D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Min(HRIF_Projects.Metric_Name)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "93.90934306988136D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Measures Table.Project End Date"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "79.20590302178496D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sum(HRIF_Projects.monthly_aim)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "190.63186742922434D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Measures Table.Expected vs Actual (Active Homelessness - Last Month)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "103.56721860235308D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Min(HRIF_Projects.status)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "94.32837009626894D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Min(HRIF_Projects.Pop_Subpop_Name)"
+          }
+        }
+      ],
+      "subTotals": [
+        {
+          "properties": {
+            "rowSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "columnSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "rowHeaders": [
+        {
+          "properties": {
+            "steppedLayoutIndentation": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "stylePreset": [
+        {
+          "properties": {
+            "name": {
+              "expr": {
+                "Literal": {
+                  "Value": "'BoldHeader'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "width": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "parentGroupName": "3c35d3745632030b470a",
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "00418d10eba880ce906a",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "HRIF_Projects"
+              }
+            },
+            "Property": "Community_Name"
+          }
+        },
+        "type": "Categorical",
+        "objects": {
+          "general": [
+            {
+              "properties": {
+                "isInvertedSelectionMode": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "true"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "77139d7c50b26ed40c15",
+  "position": {
+    "x": 9.8507462686567155,
+    "y": 114.6268656716418,
+    "z": 21000,
+    "height": 587.46268656716416,
+    "width": 1246.5671641791043,
+    "tabOrder": 1000
+  },
+  "visualGroup": {
+    "displayName": "totalaveragerent",
+    "groupMode": "ScaleMode"
+  },
+  "isHidden": true
+}

@@ -1,0 +1,71 @@
+table DimPopulation
+	lineageTag: d4a2a07c-4011-4c84-9a3f-d1034cd6b916
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e4abb56-fec5-4108-abed-246d81996db8
+		summarizeBy: none
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column composite_name_en
+		dataType: string
+		lineageTag: 2ad8e5c5-7543-4b88-b91c-b3ae57a41988
+		summarizeBy: none
+		sourceColumn: composite_name_en
+
+		annotation SummarizationSetBy = Automatic
+
+	column population_en
+		dataType: string
+		lineageTag: 3960487f-28b5-4e09-b87c-99c33f737034
+		summarizeBy: none
+		sourceColumn: population_en
+
+		annotation SummarizationSetBy = Automatic
+
+	column sub_population_en
+		dataType: string
+		lineageTag: a85dd78f-e504-40a7-a860-959cc1dc9db0
+		summarizeBy: none
+		sourceColumn: sub_population_en
+		sortByColumn: artificial_order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column artificial_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 128be91e-44de-484c-b198-0abf53a5449a
+		summarizeBy: none
+		sourceColumn: artificial_order
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column population_en_alias
+		dataType: string
+		lineageTag: 9d933c40-3077-4657-86f3-43611fff964b
+		summarizeBy: none
+		sourceColumn: population_en_alias
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimPopulation = m
+		mode: import
+		queryGroup: Dimensions
+		source =
+				let
+				    Source = Sql.Database("caehserver.database.windows.net", "caehdb", [CreateNavigationProperties=false, Query="SELECT *, CASE WHEN population_en = 'Homeless' THEN 'All Homeless' ELSE population_en END AS population_en_alias FROM dim_population #(lf)WHERE id IN (SELECT population_id FROM fact_submission_values WHERE (is_deleted <> 1 OR is_deleted IS NULL) " & ")"])
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

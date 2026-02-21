@@ -1,0 +1,46 @@
+table Query1
+	lineageTag: 1682b5be-6d7f-4788-91e2-d5e25204ee02
+
+	column community_id
+		dataType: int64
+		formatString: 0
+		lineageTag: ea7e2cbf-4259-4b9f-bd67-f0b90a67d392
+		summarizeBy: none
+		sourceColumn: community_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column attribute_name
+		dataType: string
+		lineageTag: 992412af-1ce2-4ab3-a54d-95a01c68cc17
+		summarizeBy: none
+		sourceColumn: attribute_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column reporting_value
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e803bd80-c504-4f30-b749-14adba4c8a75
+		summarizeBy: none
+		sourceColumn: reporting_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Query1 = m
+		mode: import
+		queryGroup: 'Data Submissions'
+		source =
+				let
+				    Source = Sql.Database("caehserver.database.windows.net", "caehdb", [Query="SELECT #(lf)      [community_id]#(lf)      ,[attribute_name]#(lf)      ,[attribute_value]#(lf)  FROM [dbo].[fact_community_attributes] where attribute_name like '%QBN%' order by community_id"]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"attribute_value", type date}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"attribute_value", "reporting_value"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

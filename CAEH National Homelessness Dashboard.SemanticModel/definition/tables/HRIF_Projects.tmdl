@@ -1,0 +1,343 @@
+table HRIF_Projects
+	lineageTag: ada6b68d-3540-44d5-b3eb-7adf45a66bf0
+
+	measure Measure
+		lineageTag: a694c8a1-eb22-4603-a44c-b07f471639e4
+
+		annotation 43dbc3e8-3a1c-4b6f-9923-b49ff7d6691c = True
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: 9a5546e5-f19e-4c06-b645-b8da3ac0b127
+		summarizeBy: sum
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column project_name
+		dataType: string
+		lineageTag: 3833208e-5dba-48f3-b93a-cee489206548
+		summarizeBy: none
+		sourceColumn: project_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column community_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 9027e98e-ccf9-4b5e-8444-4547f238d172
+		summarizeBy: sum
+		sourceColumn: community_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column project_start_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 78009e31-548d-49ee-8d06-87492d986675
+		summarizeBy: none
+		sourceColumn: project_start_date
+
+		variation Variation
+			isDefault
+			relationship: 55f50d37-dd93-449b-80ef-565af075a34c
+			defaultHierarchy: LocalDateTable_7cec3e17-5e74-4b31-ac62-764bb60ac445.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column project_end_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c0387814-d18a-4d4f-b1c7-43a9fae56023
+		summarizeBy: none
+		sourceColumn: project_end_date
+
+		variation Variation
+			isDefault
+			relationship: 519ff335-0fb8-444d-a62a-2dd7afdc121b
+			defaultHierarchy: LocalDateTable_631664ec-83f9-40fb-9e02-7441d297ebca.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column termination_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 249295f1-5909-4428-8034-edb243d2e201
+		summarizeBy: none
+		sourceColumn: termination_date
+
+		variation Variation
+			isDefault
+			relationship: ea14486c-2a9f-4fbf-804a-d72f19a788c4
+			defaultHierarchy: LocalDateTable_b17bcad7-58ce-4031-b65e-2212bb218cbf.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Metric_Name
+		dataType: string
+		lineageTag: a8b14cb8-70c0-4dc6-9c20-8d55a180edc4
+		summarizeBy: none
+		sourceColumn: Metric_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pop_Subpop_Name
+		dataType: string
+		lineageTag: 3b372836-9619-40aa-9580-5314bdcb0306
+		summarizeBy: none
+		sourceColumn: Pop_Subpop_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Community_Name
+		dataType: string
+		lineageTag: 58d364fc-5e5a-41dc-b489-ad641ce2abd8
+		summarizeBy: none
+		sourceColumn: Community_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column organization
+		dataType: string
+		lineageTag: 232e358d-787b-45f8-bcc9-2351abdc6c5f
+		summarizeBy: none
+		sourceColumn: organization
+
+		annotation SummarizationSetBy = Automatic
+
+	column composite_key
+		dataType: string
+		lineageTag: c97561e9-6a02-4df8-bf42-ea61619dc2d3
+		summarizeBy: none
+		sourceColumn: composite_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_population
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c5ab85b-8460-4706-bf65-c9aa2364c4fb
+		summarizeBy: sum
+		sourceColumn: target_population
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_point
+		dataType: int64
+		formatString: 0
+		lineageTag: 6cb71611-8799-4d59-9b2e-246c96fe3d6f
+		summarizeBy: none
+		sourceColumn: data_point
+
+		annotation SummarizationSetBy = Automatic
+
+	column implementation_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 12a9c65e-1631-417c-adef-8942aeea7985
+		summarizeBy: none
+		sourceColumn: implementation_date
+
+		variation Variation
+			isDefault
+			relationship: 98753f0f-4d22-48df-b3c1-0657d06c98b4
+			defaultHierarchy: LocalDateTable_c448ffed-e342-4edd-8f6c-a4514fc7fd7e.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column monthly_aim
+		dataType: double
+		formatString: 0.0
+		lineageTag: 28010b3b-c5bc-4bac-a7d7-3ff4003f0d40
+		summarizeBy: sum
+		sourceColumn: monthly_aim
+
+		annotation SummarizationSetBy = Automatic
+
+	column reduction_at_end_of_project
+		dataType: int64
+		formatString: 0
+		lineageTag: c454aa5b-5926-4fd7-8c7b-de0a0be839d2
+		summarizeBy: sum
+		sourceColumn: reduction_at_end_of_project
+
+		annotation SummarizationSetBy = Automatic
+
+	column aim_statement
+		dataType: string
+		lineageTag: a507b415-63bb-4ee3-add1-ffe6984ae446
+		summarizeBy: none
+		sourceColumn: aim_statement
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_project_metric_12months
+		dataType: double
+		formatString: 0.0
+		lineageTag: 333a2e44-f2d0-44e7-9dac-3d65480d2bff
+		summarizeBy: sum
+		sourceColumn: avg_project_metric_12months
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_per_month_after_start
+		dataType: double
+		formatString: 0.0
+		lineageTag: c8450c14-3c35-4ba3-8a2a-2505fee51f2f
+		summarizeBy: sum
+		sourceColumn: avg_per_month_after_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column months_after_start
+		dataType: int64
+		formatString: 0
+		lineageTag: cd3b12f7-5e19-4d56-b698-08cfecf55743
+		summarizeBy: sum
+		sourceColumn: months_after_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column months_project_metric
+		dataType: int64
+		formatString: 0
+		lineageTag: 1ece0f46-8fc4-48ac-99b0-ee48e0a7afb4
+		summarizeBy: sum
+		sourceColumn: months_project_metric
+
+		annotation SummarizationSetBy = Automatic
+
+	column baseline_month
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 7ea2e911-4241-4b4b-b287-e638a8c38792
+		summarizeBy: none
+		sourceColumn: baseline_month
+
+		variation Variation
+			isDefault
+			relationship: 682ee4a8-629b-4ab8-827c-5f759f28db83
+			defaultHierarchy: LocalDateTable_6b62fccb-4159-4d1b-ac4a-01b039074068.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column contract_signed
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: da6ad2e5-6599-41ec-af66-84f42f2c04c0
+		summarizeBy: none
+		sourceColumn: contract_signed
+
+		variation Variation
+			isDefault
+			relationship: 27b60490-295c-4548-97c3-f8bcbbb062d7
+			defaultHierarchy: LocalDateTable_4389512e-a7fa-47d4-bf52-ae9019362f28.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column twelve_months_prior_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0453498c-e71f-4a80-a13f-8a25a82ab706
+		summarizeBy: none
+		sourceColumn: twelve_months_prior_start
+
+		variation Variation
+			isDefault
+			relationship: f14f9fda-9727-44f4-9c92-490d54332648
+			defaultHierarchy: LocalDateTable_7c38eddb-670e-448b-9908-5b48f84dc08f.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column status
+		dataType: string
+		lineageTag: 4d2eec0e-d694-4caa-a5a2-87deb82c6f44
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column confirmed
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0b4fd1f4-e931-4d0d-a456-1acece623d4f
+		summarizeBy: none
+		sourceColumn: confirmed
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_total
+		dataType: double
+		lineageTag: 292a0bf0-22e2-459f-b5cb-d50aacc746ee
+		summarizeBy: sum
+		sourceColumn: target_total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column actual_total
+		dataType: int64
+		formatString: 0
+		lineageTag: 479c043e-5203-4383-811e-b07273be734b
+		summarizeBy: sum
+		sourceColumn: actual_total
+
+		annotation SummarizationSetBy = Automatic
+
+	column percent_change_from_baseline
+		dataType: double
+		lineageTag: b1302f72-73e0-4f2d-929d-499a81c9e048
+		summarizeBy: sum
+		sourceColumn: percent_change_from_baseline
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column percent_change_from_aim
+		dataType: double
+		lineageTag: 6fbeb0ff-ce5c-406e-beb1-f0fdd91d4cd0
+		summarizeBy: sum
+		sourceColumn: percent_change_from_aim
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column round
+		dataType: int64
+		formatString: 0
+		lineageTag: f030076e-c5d5-4836-a294-e01c4c420f48
+		summarizeBy: sum
+		sourceColumn: round
+
+		annotation SummarizationSetBy = Automatic
+
+	partition HRIF_Projects = m
+		mode: import
+		queryGroup: HRIF
+		source =
+				let
+				    Source = Sql.Database("caehserver.database.windows.net", "caehdb", [Query="EXEC [dbo].[sp_HRIF_ProjectProgress]"]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"project_start_date", type date}, {"project_end_date", type date}, {"termination_date", type date}, {"implementation_date", type date}, {"twelve_months_prior_start", type date}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Metric_Name", "Metric_Name1"}, {"Community_Name", "Community_Name1"}, {"Pop_Subpop_Name", "Pop_Subpop_Name1"}}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Renamed Columns",{{"Community_Name1", "Community_Name"}, {"Metric_Name1", "Metric_Name"}, {"Pop_Subpop_Name1", "Pop_Subpop_Name"}})
+				in
+				    #"Renamed Columns1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

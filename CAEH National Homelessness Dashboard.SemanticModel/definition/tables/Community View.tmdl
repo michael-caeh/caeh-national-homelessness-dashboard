@@ -1,0 +1,21 @@
+table 'Community View'
+	lineageTag: c08622bc-65f9-4310-abd5-481ac70c5843
+
+	column View
+		lineageTag: 573c4740-e6e6-4a86-929a-c9bd31aa32af
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [View]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Community View' = calculated
+		mode: import
+		source = ```
+				
+				DATATABLE ( "View", STRING, { {"All"}, {"HRIF only"} } )
+				
+				```
+
+	annotation PBI_Id = 0a7990981ab441a684e4e51030ce8ac3
+

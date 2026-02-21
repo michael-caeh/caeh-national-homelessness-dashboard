@@ -1,0 +1,86 @@
+table Provincial_Vacancy_rates
+	lineageTag: 07fc07d8-a7d7-4437-b408-fee9e1c27593
+
+	column Province
+		dataType: string
+		lineageTag: 9f308a96-9a5b-4432-acaf-ea28ba98ef95
+		summarizeBy: none
+		sourceColumn: Province
+
+		annotation SummarizationSetBy = Automatic
+
+	column bachelor
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 29cf72a0-fbf0-4e9b-8430-e333975d71e3
+		summarizeBy: sum
+		sourceColumn: bachelor
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'one bedroom'
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: f920348f-7846-4a75-b857-c5f230f702a5
+		summarizeBy: sum
+		sourceColumn: one bedroom
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'two bedroom'
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: ab8bcb66-8348-47d4-900b-a686b25136dd
+		summarizeBy: sum
+		sourceColumn: two bedroom
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'three bedroom'
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 33a848cd-1f41-4551-a65c-d1d5101ec56f
+		summarizeBy: sum
+		sourceColumn: three bedroom
+
+		annotation SummarizationSetBy = Automatic
+
+	column total
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 87a615d9-ea5f-4c1a-903c-733a4aab363b
+		summarizeBy: sum
+		sourceColumn: total
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f11b2c62-59d2-48e0-bd21-8019b154095c
+		summarizeBy: none
+		sourceColumn: date
+
+		variation Variation
+			isDefault
+			relationship: eae8eec8-3007-48c3-bf28-224e500be117
+			defaultHierarchy: LocalDateTable_5bdd51ee-ef83-4a9c-be90-62edc2167ac9.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Provincial_Vacancy_rates = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("caehserver.database.windows.net", "caehdb"),
+				    Sheet1_Sheet = Source{[Schema="dbo",Item="ProvincialVR_CMHC"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(Sheet1_Sheet,{{"Province", type text}, {"bachelor", Percentage.Type}, {"one bedroom", Percentage.Type}, {"two bedroom", Percentage.Type}, {"three bedroom", Percentage.Type}, {"total", Percentage.Type}, {"date", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,190 @@
+relationship AutoDetected_fb7f587d-4fbe-45dd-8d1f-f428e5fc8634
+	crossFilteringBehavior: bothDirections
+	fromColumn: FactSubmissionValues.submission_id
+	toColumn: FormSubmissions.submission_id
+
+relationship 912507b9-5c96-8039-2ef6-aa09634702b8
+	fromColumn: FactSubmissionValues.gender_id
+	toColumn: DimGender.id
+
+relationship 5eb36e9b-2c25-5f6c-144d-edd099f91f4e
+	fromColumn: FactSubmissionValues.metric_id
+	toColumn: DimMetric.id
+
+relationship 6077a903-3448-95c0-105d-3babc464a5ee
+	fromColumn: FormSubmissions.community_id
+	toColumn: DimCommunity.id
+
+relationship ded2fb4a-8502-a280-aced-693954f9b7f9
+	fromColumn: FactSubmissionValues.population_id
+	toColumn: DimPopulation.id
+
+relationship 435945dd-a0a7-a34b-02b7-bc2199b45f08
+	fromColumn: FormSubmissions.reporting_period
+	toColumn: DimCalendar.Date
+
+relationship 77ed2bc0-f793-4763-94ba-7fe144f24657
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FormSubmissions.submission_date
+	toColumn: LocalDateTable_0c1b3ba5-713d-4c88-872e-a7600b59fe67.Date
+
+relationship 507aa4ee-e8af-4aaf-6736-347e9adb502f
+	isActive: false
+	fromColumn: FormSubmissions.submission_timer_minutes_roundup
+	toColumn: DimTimeElapsed.Value
+
+relationship 72247b46-2a3e-8ad6-1afd-f63f40686783
+	isActive: false
+	fromColumn: FormSubmissions.days_to_submit
+	toColumn: DimTimeElapsed.Value
+
+relationship AutoDetected_d4f85568-0b97-446b-b691-e23ee8fc7947
+	fromColumn: vacancy-rate.community
+	toColumn: Provinces_Communities.community
+
+relationship AutoDetected_9d96af71-d474-464e-9bd0-02e20da64575
+	fromColumn: average_rent.community
+	toColumn: Provinces_Communities.community
+
+relationship 8d2f638e-ca34-dccd-4ccf-0077c0461c06
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Provincial_average_rent.Province
+	toColumn: Provinces_Communities.province
+
+relationship 0946f81f-e734-26b6-97f6-7e16eab4000c
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Provincial_Vacancy_rates.Province
+	toColumn: Provinces_Communities.province
+
+relationship 3056611a-4b9d-8f21-2422-71038a00a30d
+	fromColumn: vacancy-rate.year
+	toColumn: DimCalendar.Date
+
+relationship 2ca141c4-c708-cbe4-eb6b-0f9e44ef5e5d
+	fromColumn: Provincial_average_rent.date
+	toColumn: DimCalendar.Date
+
+relationship 1276b7c2-56bc-b191-93d7-e117d52bb684
+	fromColumn: average_rent.year
+	toColumn: DimCalendar.Date
+
+relationship eae8eec8-3007-48c3-bf28-224e500be117
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Provincial_Vacancy_rates.date
+	toColumn: LocalDateTable_5bdd51ee-ef83-4a9c-be90-62edc2167ac9.Date
+
+relationship b70bc5a1-d5fe-fff4-da0c-e8a6c4ce8d9e
+	fromColumn: SheltersFact.ref_date
+	toColumn: DimCalendar.Date
+
+relationship a8d456a5-54df-355a-d7c0-dd4cbc15f71b
+	fromColumn: SheltersFact.geo
+	toColumn: DimCommunity.name_en
+
+relationship 55f50d37-dd93-449b-80ef-565af075a34c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: HRIF_Projects.project_start_date
+	toColumn: LocalDateTable_7cec3e17-5e74-4b31-ac62-764bb60ac445.Date
+
+relationship 519ff335-0fb8-444d-a62a-2dd7afdc121b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: HRIF_Projects.project_end_date
+	toColumn: LocalDateTable_631664ec-83f9-40fb-9e02-7441d297ebca.Date
+
+relationship ea14486c-2a9f-4fbf-804a-d72f19a788c4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: HRIF_Projects.termination_date
+	toColumn: LocalDateTable_b17bcad7-58ce-4031-b65e-2212bb218cbf.Date
+
+relationship 98753f0f-4d22-48df-b3c1-0657d06c98b4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: HRIF_Projects.implementation_date
+	toColumn: LocalDateTable_c448ffed-e342-4edd-8f6c-a4514fc7fd7e.Date
+
+relationship 682ee4a8-629b-4ab8-827c-5f759f28db83
+	joinOnDateBehavior: datePartOnly
+	fromColumn: HRIF_Projects.baseline_month
+	toColumn: LocalDateTable_6b62fccb-4159-4d1b-ac4a-01b039074068.Date
+
+relationship 27b60490-295c-4548-97c3-f8bcbbb062d7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: HRIF_Projects.contract_signed
+	toColumn: LocalDateTable_4389512e-a7fa-47d4-bf52-ae9019362f28.Date
+
+relationship f14f9fda-9727-44f4-9c92-490d54332648
+	joinOnDateBehavior: datePartOnly
+	fromColumn: HRIF_Projects.twelve_months_prior_start
+	toColumn: LocalDateTable_7c38eddb-670e-448b-9908-5b48f84dc08f.Date
+
+relationship 73e17300-70b4-42d3-bbd2-727744d19e4a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: HRIF_Events.event_date
+	toColumn: LocalDateTable_1a25c373-c7e2-481d-a5af-cd2fcbcbb123.Date
+
+relationship AutoDetected_d7595725-a9bc-4c8b-9934-717217c3b719
+	fromColumn: HRIF_Communities_Data.composite_key
+	toColumn: HRIF_Projects.composite_key
+
+relationship d8f3f1a8-f6c5-d7bd-caa8-d92f5af04f8f
+	fromColumn: HRIF_Events.composite_key
+	toColumn: HRIF_Projects.composite_key
+
+relationship af81caf7-0d4c-bce8-25bc-52368be07a4a
+	fromColumn: HRIF_Objectives.composite_key
+	toColumn: HRIF_Projects.composite_key
+
+relationship 0a5e56c3-7c9a-510d-8e2b-e831689961d8
+	fromColumn: HRIF_ActiveHomelessProjection.composite_key
+	toColumn: HRIF_Projects.composite_key
+
+relationship f5b54edf-7634-6f82-312f-56a7db9d572f
+	fromColumn: HRIF_Communities_Data.reporting_period
+	toColumn: DimCalendar.Date
+
+relationship 9601015c-19cb-1301-bd12-0a08d9d7f6e3
+	fromColumn: HRIF_ActiveHomelessProjection.reporting_period
+	toColumn: DimCalendar.Date
+
+relationship AutoDetected_acfe88e4-bb69-402a-bec7-d3a901376353
+	isActive: false
+	fromColumn: FactSubmissionValuesEdit.submission_id
+	toColumn: FormSubmissions.submission_id
+
+relationship af2551fa-cb0c-9bd0-2e7e-84fc326ad3db
+	isActive: false
+	fromColumn: FactSubmissionValuesEdit.population_id
+	toColumn: DimPopulation.id
+
+relationship a77eeb68-c0bc-2fbe-7397-7e3c45ce6ffb
+	isActive: false
+	fromColumn: FactSubmissionValuesEdit.metric_id
+	toColumn: DimMetric.id
+
+relationship b4011c29-367c-e832-875a-eb627db7836d
+	isActive: false
+	fromColumn: FactSubmissionValuesEdit.gender_id
+	toColumn: DimGender.id
+
+relationship fc1fb1c8-a3a9-43c3-a899-83a890b4d199
+	joinOnDateBehavior: datePartOnly
+	fromColumn: HRIF_Communities_Data.submission_time
+	toColumn: LocalDateTable_d74104a8-ba7b-4ce0-9c43-7c7f350fd70f.Date
+
+relationship 6a32083c-3dd9-6a5b-f285-c3c16a2bcd93
+	fromColumn: HRIF_Summaries.data_point
+	toColumn: DimMetric.id
+
+relationship de813062-cbb1-21ec-ff6d-d55bb9feb2d9
+	fromColumn: HRIF_Projects.data_point
+	toColumn: DimMetric.id
+
+relationship dc0d5c40-2efb-7d5a-ad35-8a5b1ff92e99
+	fromColumn: Query1.reporting_value
+	toColumn: DimCalendar.Date
+
+relationship f4a77301-bb47-5f3a-168b-65bff8cc51dc
+	fromColumn: Query1.community_id
+	toColumn: DimCommunity.id
+

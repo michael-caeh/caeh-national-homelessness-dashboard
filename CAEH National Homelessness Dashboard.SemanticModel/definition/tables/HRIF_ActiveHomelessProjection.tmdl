@@ -1,0 +1,108 @@
+table HRIF_ActiveHomelessProjection
+	lineageTag: 2d7c964e-39ba-4eab-915f-50f8a145e852
+
+	column id
+		dataType: int64
+		formatString: 0
+		lineageTag: 30fa77cb-a91c-464a-95d1-21977615cc76
+		summarizeBy: sum
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column composite_key
+		dataType: string
+		lineageTag: 6c890bee-f96b-4cb7-8a19-c0d23b39d3e7
+		summarizeBy: none
+		sourceColumn: composite_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column project_name
+		dataType: string
+		lineageTag: 3ecc3faf-d221-464c-9746-241712222f0b
+		summarizeBy: none
+		sourceColumn: project_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column community_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 692bea3f-cdaa-404f-a1cf-d4672f0e74b6
+		summarizeBy: sum
+		sourceColumn: community_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column reporting_period
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: b66ca6bb-1a7f-4a8c-a88e-0a69b91d914f
+		summarizeBy: none
+		sourceColumn: reporting_period
+
+		annotation SummarizationSetBy = Automatic
+
+	column growth_rate_without_project
+		dataType: double
+		lineageTag: 46996ffb-b8d5-4aea-9712-09fe5bb39f2f
+		summarizeBy: sum
+		sourceColumn: growth_rate_without_project
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column growth_rate_with_project
+		dataType: double
+		lineageTag: 36ffeae7-7af2-41c3-a1d0-e8e706aed18b
+		summarizeBy: sum
+		sourceColumn: growth_rate_with_project
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column projected_value
+		dataType: double
+		lineageTag: 6939fcd6-533d-47dc-8ea6-cec04ffff417
+		summarizeBy: sum
+		sourceColumn: projected_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column expected_value_with_goal
+		dataType: double
+		lineageTag: c0dcb02c-c5aa-4a5a-a7ee-5a0d2555767e
+		summarizeBy: sum
+		sourceColumn: expected_value_with_goal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column active_homelessness
+		dataType: int64
+		formatString: 0
+		lineageTag: 5cb7beaf-cfa7-43c0-8de1-63dbf70120bc
+		summarizeBy: sum
+		sourceColumn: active_homelessness
+
+		annotation SummarizationSetBy = Automatic
+
+	partition HRIF_ActiveHomelessProjection = m
+		mode: import
+		queryGroup: HRIF
+		source =
+				let
+				    Source = Sql.Database("caehserver.database.windows.net", "caehdb", [Query="EXEC usp_HRIF_ActiveHomelessProjection", MultiSubnetFailover=true])
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

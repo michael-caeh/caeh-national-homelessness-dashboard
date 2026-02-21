@@ -1,0 +1,83 @@
+table HRIF_Communities_Data
+	lineageTag: 68d4fdda-eccf-415d-9d55-2c0ad899afe6
+
+	column community_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 86bc7952-5199-48ae-aa49-db18b1031412
+		summarizeBy: sum
+		sourceColumn: community_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_population
+		dataType: int64
+		formatString: 0
+		lineageTag: 2fb97725-2fed-4bcc-825c-be420b06ca7e
+		summarizeBy: sum
+		sourceColumn: target_population
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0d7eca6e-742e-4d5d-a85d-4edfceecd2b7
+		summarizeBy: sum
+		sourceColumn: metric_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column reporting_period
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 2cfb912b-115c-4dfa-91bd-005e68655a6b
+		summarizeBy: none
+		sourceColumn: reporting_period
+
+		annotation SummarizationSetBy = Automatic
+
+	column aggregate_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 1726758c-071a-4b66-81ed-82fbfe595c37
+		summarizeBy: sum
+		sourceColumn: aggregate_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column composite_key
+		dataType: string
+		lineageTag: 4473c1fe-c283-48ac-a996-406166923876
+		summarizeBy: none
+		sourceColumn: composite_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column submission_time
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 8896fee8-7375-46de-bf1d-aeba88452874
+		summarizeBy: none
+		sourceColumn: submission_time
+
+		variation Variation
+			isDefault
+			relationship: fc1fb1c8-a3a9-43c3-a899-83a890b4d199
+			defaultHierarchy: LocalDateTable_d74104a8-ba7b-4ce0-9c43-7c7f350fd70f.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition HRIF_Communities_Data = m
+		mode: import
+		queryGroup: HRIF
+		source =
+				let
+				    Source = Sql.Database("caehserver.database.windows.net", "caehdb", [Query="#(lf)EXEC usp_HRIF_ActiveAndProjectMetricHistory"])
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

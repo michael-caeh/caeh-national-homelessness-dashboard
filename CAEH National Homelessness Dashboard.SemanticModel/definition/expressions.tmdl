@@ -1,0 +1,85 @@
+expression target_population =
+		let
+		    Source = Sql.Database(
+		        "caehserver.database.windows.net",
+		        "caehdb",
+		        [
+		            Query = "
+		                ;WITH src AS (
+		                    SELECT DISTINCT
+		                        LTRIM(RTRIM(CONVERT(varchar(200), target_population))) AS raw_pop
+		                    FROM dbo.Shelters_HICC
+		                    WHERE target_population IS NOT NULL
+		                ),
+		                filtered AS (
+		                    SELECT raw_pop
+		                    FROM src
+		                    --WHERE raw_pop !='target population'
+		                ),
+		                normalized AS (
+		                    SELECT
+		                        CASE
+		                            WHEN raw_pop = 'General - women' THEN 'Women'
+		                            WHEN raw_pop = 'General - men'   THEN 'Men'
+		                            WHEN raw_pop= 'General - all genders' THEN 'All Genders'
+		                            ELSE raw_pop
+		                        END AS target_population
+		                    FROM filtered
+		                )
+		                SELECT
+		                    Id = DENSE_RANK() OVER (ORDER BY target_population),
+		                    target_population
+		                FROM normalized
+		                GROUP BY target_population
+		                ORDER BY Id;
+		            "
+		        ]
+		    )
+		in
+		    Source
+	lineageTag: 900c2737-92e7-47b2-8e18-d811645121e5
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression types_of_shelter =
+		let
+		    Source = Sql.Database(
+		        "caehserver.database.windows.net",
+		        "caehdb",
+		        [
+		            Query = "
+		                ;WITH src AS (
+		                    SELECT DISTINCT
+		                        LTRIM(RTRIM(CONVERT(varchar(200), type_of_shelter))) AS raw_shelter
+		                    FROM dbo.Shelters_HICC
+		                    WHERE type_of_shelter IS NOT NULL
+		                ),
+		                normalized AS (
+		                    SELECT
+		                        CASE
+		                            WHEN raw_shelter = 'Transitional housing'      THEN 'Transitional Housing'
+		                            WHEN raw_shelter = 'Domestic violence shelter' THEN 'Domestic Violence Shelter'
+		                            WHEN raw_shelter = 'Emergency shelter'         THEN 'Emergency Shelter'
+		                            ELSE raw_shelter
+		                        END AS type_of_shelter
+		                    FROM src
+		                )
+		                SELECT
+		                    Id = DENSE_RANK() OVER (ORDER BY type_of_shelter),
+		                    type_of_shelter
+		                FROM normalized
+		                GROUP BY type_of_shelter
+		                ORDER BY Id;
+		            "
+		        ]
+		    )
+		in
+		    Source
+	lineageTag: 59584f00-8f53-4a4c-8a62-01435b7d7282
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,66 @@
+table SelectedAnalysisAttribute2
+	lineageTag: 19939d7c-833f-4738-a614-aa79c3f7dea2
+
+	column SelectedAnalysisAttribute2
+		lineageTag: f3176c5e-6811-41cb-9b23-d94537e9a34f
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'SelectedAnalysisAttribute2 Order'
+
+		relatedColumnDetails
+			groupByColumn: 'SelectedAnalysisAttribute2 Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SelectedAnalysisAttribute2 Fields'
+		isHidden
+		lineageTag: 92dbe68b-277f-4388-9d2c-eb513308a89d
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'SelectedAnalysisAttribute2 Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SelectedAnalysisAttribute2 Order'
+		isHidden
+		formatString: 0
+		lineageTag: a19c1558-c706-4272-9ecf-22bde35e54cc
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column SelectedKPIAlias = SelectedAnalysisAttribute2[SelectedAnalysisAttribute2]
+		lineageTag: 9b83ef45-7f2d-4c2c-ab00-11d9b8bd7076
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition SelectedAnalysisAttribute2 = calculated
+		mode: import
+		source = ```
+				{
+				    ("Distinct Communities", NAMEOF([CountDistintCommunities]), 11), 
+				    ("Data Submissions", NAMEOF([CountCommunitySubmissions]), 10), 
+				    ("Total Datapoints", NAMEOF([CountDatapoints]), 9), 
+				    ("Total Inflow", NAMEOF('Measures Table'[SumInflow]), 1),
+				    ("Total Outflow", NAMEOF('Measures Table'[SumOutflow]), 2),
+				    ("Moved to Housing", NAMEOF('Measures Table'[SumMovedToHousing]), 7),
+				    ("Moved to Inactive", NAMEOF('Measures Table'[SumMovedToInactive]), 8),
+				    ("Aged In", NAMEOF('Measures Table'[SumAgedIn]), 4),
+				    ("Newly Identified", NAMEOF('Measures Table'[SumNewlyIdentified]), 3),
+				    ("Returned from Housing", NAMEOF('Measures Table'[SumReturnedFromHousing]), 5),
+				    ("Returned from Inactive", NAMEOF('Measures Table'[SumReturnedFromInactive]), 6),
+				    ("Latest Rpt. Active Homeless", NAMEOF([CalculateLatestReportedActiveHomelessness]), 0),
+				    ("Net Change Outflow / Inflow", NAMEOF([CalculateNetChange]), 12)
+				}
+				```
+
+	annotation PBI_Id = c84920c5955a49f0bfbda77e76c11762
+

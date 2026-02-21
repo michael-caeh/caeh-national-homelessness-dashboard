@@ -1,0 +1,79 @@
+table Provinces_Communities
+	lineageTag: 703b75c1-6112-4164-9139-ef0d60458c7b
+
+	measure 'Community Filter Measure' = ```
+			
+			VAR SelectedFilter = SELECTEDVALUE(CommunityFilter[Filter], "All Communities")
+			
+			RETURN 
+			    IF(
+			        SelectedFilter = "Matching Communities",
+			        IF(
+			            COUNTROWS(
+			                INTERSECT(
+			                    VALUES(average_rent[Community]), 
+			                    VALUES(DimCommunity[name_en])
+			                )
+			            ) > 0, 
+			            1, 
+			            0
+			        ),
+			        1  -- Show all communities when "All Communities" is selected
+			    )
+			
+			```
+		formatString: 0
+		lineageTag: a2e2497c-3f0a-4921-a0fd-abcd297ec224
+
+	measure 'Community Filter Measure VR' = ```
+			
+			VAR SelectedFilter = SELECTEDVALUE(CommunityFilter[Filter], "All Communities")
+			
+			RETURN 
+			    IF(
+			        SelectedFilter = "Matching Communities",
+			        IF(
+			            COUNTROWS(
+			                INTERSECT(
+			                    VALUES('vacancy-rate'[community]), 
+			                    VALUES(DimCommunity[name_en])
+			                )
+			            ) > 0, 
+			            1, 
+			            0
+			        ),
+			        1  -- Show all communities when "All Communities" is selected
+			    )
+			
+			```
+		formatString: 0
+		lineageTag: 8e83a925-db8c-4f0b-894c-c8536691b1eb
+
+	column community
+		dataType: string
+		lineageTag: b6ef12ff-5e9d-4354-a446-6f5935302e63
+		summarizeBy: none
+		sourceColumn: community
+
+		annotation SummarizationSetBy = Automatic
+
+	column province
+		dataType: string
+		lineageTag: 6ceb7fce-7b5b-4c93-8817-c20d1373f318
+		summarizeBy: none
+		sourceColumn: province
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Provinces_Communities = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database("caehserver.database.windows.net", "caehdb", [Query="select * from [dbo].[Provinces-Communitties-CMHC]"])
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

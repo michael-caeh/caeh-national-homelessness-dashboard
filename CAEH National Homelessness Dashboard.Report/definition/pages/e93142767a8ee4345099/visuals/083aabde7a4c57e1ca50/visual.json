@@ -1,0 +1,17 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "083aabde7a4c57e1ca50",
+  "position": {
+    "x": 17,
+    "y": 112,
+    "z": 18000,
+    "height": 593.41645885286778,
+    "width": 1244.28927680798,
+    "tabOrder": 25000
+  },
+  "visualGroup": {
+    "displayName": "totalvacancy",
+    "groupMode": "ScaleMode"
+  },
+  "isHidden": true
+}

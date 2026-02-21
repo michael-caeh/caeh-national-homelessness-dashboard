@@ -1,0 +1,90 @@
+table vacancy-rate
+	lineageTag: ec971192-0983-4cd2-a7c6-6d78b9663b2a
+
+	column community
+		dataType: string
+		lineageTag: c21d9e40-fda1-491c-b437-6d8fd2654448
+		summarizeBy: none
+		sourceColumn: community
+
+		annotation SummarizationSetBy = Automatic
+
+	column bachelor
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: a4f0e87b-e379-438b-a366-0b9550014570
+		summarizeBy: sum
+		sourceColumn: bachelor
+
+		annotation SummarizationSetBy = Automatic
+
+	column one_bedroom_value
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: e8ddaacd-6251-4a33-a8b3-8fd188d88d75
+		summarizeBy: sum
+		sourceColumn: one_bedroom_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column two_bedroom_value
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: d9a5f65b-1f3d-4ec3-925a-c908f0c2192d
+		summarizeBy: sum
+		sourceColumn: two_bedroom_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column three_bedroom_value
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: cfa8cd03-e479-448f-8951-4f97bfaff42f
+		summarizeBy: sum
+		sourceColumn: three_bedroom_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_value
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: d24579b8-a8c3-4ab1-b1cc-3a6d46e53c3e
+		summarizeBy: sum
+		sourceColumn: total_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5a93d914-9f76-44d4-a96d-ba5cfbda256b
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column province
+		dataType: string
+		lineageTag: 1a5c056e-5a83-4e0f-b74e-54bb223e4407
+		summarizeBy: none
+		sourceColumn: province
+
+		annotation SummarizationSetBy = Automatic
+
+	partition vacancy-rate = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Databases("caehserver.database.windows.net"),
+				    caehdb = Source{[Name="caehdb"]}[Data],
+				    dbo_vacancy_rates_CMHC = caehdb{[Schema="dbo",Item="vacancy_rates_CMHC"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(dbo_vacancy_rates_CMHC,{{"bachelor", Percentage.Type}, {"one_bedroom_value", Percentage.Type}, {"two_bedroom_value", Percentage.Type}, {"three_bedroom_value", Percentage.Type}, {"total_value", Percentage.Type}, {"year", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

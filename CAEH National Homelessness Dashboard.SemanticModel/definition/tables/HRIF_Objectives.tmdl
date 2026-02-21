@@ -1,0 +1,66 @@
+table HRIF_Objectives
+	lineageTag: a911cfb4-0911-4cc4-a7bd-d2ccefdb7a05
+
+	column community_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 266766de-e06f-4566-a50f-0b30d8991b32
+		summarizeBy: sum
+		sourceColumn: community_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column project_name
+		dataType: string
+		lineageTag: 2aecde28-f330-4c04-a76d-a25bb49f9d61
+		summarizeBy: none
+		sourceColumn: project_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column composite_key
+		dataType: string
+		lineageTag: b3e832e8-58e7-4344-bbd5-51f7ea90a697
+		summarizeBy: none
+		sourceColumn: composite_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column label
+		dataType: string
+		lineageTag: 3b285ccf-aa8d-49ff-9505-159040a70d7d
+		summarizeBy: none
+		sourceColumn: label
+
+		annotation SummarizationSetBy = Automatic
+
+	column value
+		dataType: double
+		lineageTag: 625e7239-a0f5-4c8a-881d-c2282d3b2172
+		summarizeBy: sum
+		sourceColumn: value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column y_value = 0
+		formatString: 0
+		lineageTag: 6608503f-118d-46a7-bfc8-0e62c65005b2
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition HRIF_Objectives = m
+		mode: import
+		queryGroup: HRIF
+		source =
+				let
+				    Source = Sql.Database("caehserver.database.windows.net", "caehdb", [Query="EXEC usp_HRIF_ObjectivesTimeline"])
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

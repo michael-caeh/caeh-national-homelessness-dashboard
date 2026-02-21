@@ -1,0 +1,4625 @@
+table 'Measures Table'
+	lineageTag: f6acd243-0e00-4cad-b78a-8c7b779d162d
+
+	measure SumAggregateValues =
+			
+			
+			CALCULATE(
+			    SUM(
+			        FactSubmissionValues[aggregate_count]
+			    )
+			)
+		formatString: #,0
+		displayFolder: Totals
+		lineageTag: 3406c4b6-817e-468a-b9fb-e6527b09299c
+
+	measure SumOutflow = ```
+			
+			CALCULATE(
+			    [SumAggregateValues], 
+			    FILTER(
+			        DimMetric,
+			        DimMetric[name_en] IN {"Move-Ins", "Moved to Inactive"}
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: Outflow
+		lineageTag: 158ea18a-3b86-4e7b-bbd6-a663741b07c1
+
+	measure SumInflow = ```
+			
+			CALCULATE(
+			    [SumAggregateValues], 
+			    FILTER(
+			        DimMetric, 
+			        NOT(DimMetric[name_en] IN {"Move-Ins", "Moved to Inactive", "Active Homeless"})
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: Inflow
+		lineageTag: 5d502610-e110-4999-8974-59a7dba80faf
+
+	measure SumMaximumActiveHomeless = ```
+			
+			MAXX(
+			    VALUES(DimCalendar[Date]), 
+			    CALCULATE(
+			        SUM(
+			            FactSubmissionValues[aggregate_count]
+			        ), 
+			        DimMetric[name_en] = "Active Homeless"
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: Totals
+		lineageTag: 635f3c4b-2595-4154-809e-ae132aa831ef
+
+	measure CountCommunitySubmissions =
+			
+			CALCULATE(
+			    COUNTROWS(
+			        FormSubmissions
+			    )
+			)
+		formatString: #,0
+		displayFolder: Submissions
+		lineageTag: df24819c-6f55-44a1-8e93-daf0abba88a5
+
+	measure CountDistintCommunities =
+			
+			
+			CALCULATE(
+			    DISTINCTCOUNT(
+			        FormSubmissions[community_id]
+			    )
+			)
+		formatString: #,0
+		displayFolder: Submissions
+		lineageTag: a39d8abe-4084-46c7-971a-eaad493dde1f
+
+	measure PctChange2024To2025 = ```
+			
+			
+			--VAR LatestDate = MAX(FormSubmissions[reporting_period]) 
+			VAR LatestDate = DATE(2024, 12, 1)
+			// VAR LatestDate = MAX(FormSubmissions[submission_date]) 
+			VAR SameDateLastYear = DATE(YEAR(LatestDate) - 1, MONTH(LatestDate), DAY(LatestDate))
+			VAR ThisYearHomeless = 
+			    CALCULATE(
+			        SUM(FactSubmissionValues[aggregate_count]), 
+			        DimMetric[name_en] = "Active Homeless", 
+			        FormSubmissions[reporting_period] = LatestDate
+			    )
+			VAR LastYearHomeless = 
+			    CALCULATE(
+			        SUM(FactSubmissionValues[aggregate_count]), 
+			        DimMetric[name_en] = "Active Homeless", 
+			        FormSubmissions[reporting_period] = SameDateLastYear
+			    )
+			
+			RETURN 
+			
+			DIVIDE(
+			    ThisYearHomeless - LastYearHomeless, 
+			    LastYearHomeless
+			)
+			```
+		displayFolder: Totals
+		lineageTag: 7fa8e8e1-d018-48c2-8538-8d4f857b7e7f
+
+		formatStringDefinition = "+0.0%▲;-0.0%▼;0.0%"
+
+	measure PctInflowOutflowOfGT = ```
+			
+			IF(
+			    [SumInflow] > 0, 
+			    DIVIDE(
+			        [SumInflow], 
+			        CALCULATE(
+			            [SumInflow], 
+			            REMOVEFILTERS(DimMetric)
+			        )
+			    ),
+			    DIVIDE(
+			        [SumOutflow], 
+			        CALCULATE(
+			            [SumOutflow], 
+			            REMOVEFILTERS(DimMetric)
+			        )
+			    )
+			)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Totals
+		lineageTag: 54ce4c84-201c-4ce4-aead-c7140101cec3
+
+	measure CalculateLatestReportedActiveHomelessness = ```
+			
+			VAR LatestSubmission = CALCULATE(MAX(FormSubmissions[reporting_period]))
+			
+			RETURN 
+			
+			CALCULATE(
+			    SUM(
+			        FactSubmissionValues[aggregate_count]
+			    ), 
+			    FILTER(
+			        DimMetric, 
+			        DimMetric[name_en] = "Active Homeless"
+			    ),
+			    FormSubmissions[reporting_period] = LatestSubmission
+			)
+			```
+		formatString: #,0
+		displayFolder: Totals
+		lineageTag: 6f193a29-5f99-4eb6-ae3f-aa83bf13aa72
+
+	measure SumAgedIn = ```
+			
+			CALCULATE(
+			    [SumAggregateValues], 
+			    DimMetric[name_en] = "Aged In"
+			)
+			```
+		formatString: #,0
+		displayFolder: Inflow
+		lineageTag: f7c944c8-97f3-4408-96cb-7841226a9d50
+
+	measure SumMovedToInactive =
+			
+			CALCULATE(
+			    [SumAggregateValues],
+			    DimMetric[name_en] = "Moved to Inactive"
+			)
+		formatString: #,0
+		displayFolder: Outflow
+		lineageTag: cd46a626-4720-47e0-bfc0-a6e424cf03c4
+
+	measure SumMovedToHousing = ```
+			
+			CALCULATE(
+			    [SumAggregateValues], 
+			    DimMetric[name_en] = "Move-Ins"
+			)
+			```
+		formatString: #,0
+		displayFolder: Outflow
+		lineageTag: eeed7bc7-94f4-425a-87cb-c59497cc527e
+
+	measure SumNewlyIdentified =
+			
+			CALCULATE(
+			    [SumAggregateValues],
+			    DimMetric[name_en] = "Newly Identified"
+			)
+		formatString: #,0
+		displayFolder: Inflow
+		lineageTag: f79e274e-2b8f-44d5-8de8-2a7c4a638f4f
+
+	measure SumReturnedFromHousing = ```
+			
+			CALCULATE(
+			    [SumAggregateValues],  
+			    DimMetric[name_en] = "Returned from Housing"
+			)
+			```
+		formatString: #,0
+		displayFolder: Inflow
+		lineageTag: f0086f63-4b54-4563-9e34-cb3e2999872c
+
+	measure SumReturnedFromInactive = ```
+			
+			CALCULATE(
+			    [SumAggregateValues], 
+			    DimMetric[name_en] = "Returned from Inactive"
+			)
+			```
+		formatString: #,0
+		displayFolder: Inflow
+		lineageTag: a01e052f-329e-44f7-aa65-9896cc559b95
+
+	measure TooltipTitle = ```
+			
+			"Inflow and Outflow Breakdown by Metric (" & 
+			FORMAT(CALCULATE(MIN(DimCalendar[Date])), "yyyy-mm-dd") & " to " & 
+			FORMAT(CALCULATE(MAX(DimCalendar[Date])), "yyyy-mm-dd") & ")"
+			```
+		displayFolder: Miscellaneous
+		lineageTag: 659ad8b8-c8fc-460a-9277-b6eaa5f4d6c7
+
+	measure KPITimeSeriesTitle =
+			
+			"KPI Time Series for " & SELECTEDVALUE(SelectedAnalysisAttribute1[SelectedKPIAlias])
+		displayFolder: Miscellaneous
+		lineageTag: a5b50d37-b988-49e6-bb3d-163f50914e5c
+
+	measure KPIAnalysisTitle1 = ```
+			
+			SELECTEDVALUE(SelectedAnalysisAttribute1[SelectedKPIAlias]) & 
+			" Breakdown by " & 
+			"Population / Subpopulation"
+			```
+		displayFolder: Miscellaneous
+		lineageTag: e99e36c6-5d94-44ff-b1c3-5981336839bc
+
+	measure CalculateSameKPILastYear = ```
+			
+			SWITCH(
+			    SELECTEDVALUE(SelectedAnalysisAttribute1[SelectedKPIAlias]),
+			    "Total Datapoints", 
+			    CALCULATE(
+			        [CountDatapoints], 
+			        SAMEPERIODLASTYEAR(DimCalendar[Date])
+			    ), 
+			    "Data Submissions", 
+			    CALCULATE(
+			        [CountCommunitySubmissions], 
+			        SAMEPERIODLASTYEAR(DimCalendar[Date])
+			    ), 
+			    "Distinct Communities", 
+			    CALCULATE(
+			        [CountDistintCommunities], 
+			        SAMEPERIODLASTYEAR(DimCalendar[Date])
+			    ), 
+			    "Total Inflow", 
+			    CALCULATE(
+			        [SumInflow], 
+			        SAMEPERIODLASTYEAR(DimCalendar[Date])
+			    ), 
+			    "Total Outflow", 
+			    CALCULATE(
+			        [SumOutflow], 
+			        SAMEPERIODLASTYEAR(DimCalendar[Date])
+			    ), 
+			    "Moved to Housing", 
+			    CALCULATE(
+			        [SumMovedToHousing], 
+			        SAMEPERIODLASTYEAR(DimCalendar[Date])
+			    ), 
+			    "Moved to Inactive", 
+			    CALCULATE(
+			        [SumMovedToInactive], 
+			        SAMEPERIODLASTYEAR(DimCalendar[Date])
+			    ), 
+			    "Aged In", 
+			    CALCULATE(
+			        [SumAgedIn], 
+			        SAMEPERIODLASTYEAR(DimCalendar[Date])
+			    ), 
+			    "Newly Identified", 
+			    CALCULATE(
+			        [SumNewlyIdentified], 
+			        SAMEPERIODLASTYEAR(DimCalendar[Date])
+			    ), 
+			    "Returned from Housing", 
+			    CALCULATE(
+			        [SumReturnedFromHousing], 
+			        SAMEPERIODLASTYEAR(DimCalendar[Date])
+			    ), 
+			    "Returned from Inactive", 
+			    CALCULATE(
+			        [SumReturnedFromInactive], 
+			        SAMEPERIODLASTYEAR(DimCalendar[Date])
+			    ), 
+			    "Latest Rpt. Active Homeless", 
+			    CALCULATE(
+			        [CalculateLatestReportedActiveHomelessness], 
+			        SAMEPERIODLASTYEAR(DimCalendar[Date])
+			    ),
+			    "Net Change Outflow/Inflow",
+			    CALCULATE(
+			        [CalculateNetChange], 
+			        SAMEPERIODLASTYEAR(DimCalendar[Date])
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: Time Series Analysis
+		lineageTag: f0864a9a-c65c-4cfe-b758-c9c1fee900b1
+
+	measure CalculateYoYChange = ```
+			
+			IF(
+			    ISBLANK([CalculateSameKPILastYear]), 
+			    BLANK(),
+			    [CalculateDynamicKPIReference] - [CalculateSameKPILastYear]
+			)
+			```
+		displayFolder: Time Series Analysis
+		lineageTag: 62b5d43c-baf9-4652-871b-f3d79e37be87
+
+		formatStringDefinition = "+#,###; -#,###; 0"
+
+	measure CalculateDynamicKPIReference = ```
+			
+			SWITCH(
+			    SELECTEDVALUE(SelectedAnalysisAttribute1[SelectedKPIAlias]),
+			    "Total Datapoints", 
+			    CALCULATE(
+			        [CountDatapoints]
+			    ), 
+			    "Data Submissions", 
+			    CALCULATE(
+			        [CountCommunitySubmissions]
+			    ), 
+			    "Distinct Communities", 
+			    CALCULATE(
+			        [CountDistintCommunities]
+			    ), 
+			    "Total Inflow", 
+			    CALCULATE(
+			        [SumInflow]
+			    ), 
+			    "Total Outflow", 
+			    CALCULATE(
+			        [SumOutflow]
+			    ), 
+			    "Moved to Housing", 
+			    CALCULATE(
+			        [SumMovedToHousing]
+			    ), 
+			    "Moved to Inactive", 
+			    CALCULATE(
+			        [SumMovedToInactive]
+			    ), 
+			    "Aged In", 
+			    CALCULATE(
+			        [SumAgedIn]
+			    ), 
+			    "Newly Identified", 
+			    CALCULATE(
+			        [SumNewlyIdentified]
+			    ), 
+			    "Returned from Housing", 
+			    CALCULATE(
+			        [SumReturnedFromHousing]
+			    ), 
+			    "Returned from Inactive", 
+			    CALCULATE(
+			        [SumReturnedFromInactive]
+			    ), 
+			    "Latest Rpt. Active Homeless", 
+			    CALCULATE(
+			        [CalculateLatestReportedActiveHomelessness]
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: Time Series Analysis
+		lineageTag: 6851ffed-7626-4d90-89b4-4651193390fa
+
+	measure CalculateSameKPILastQuarter = ```
+			
+			IF(
+			    OR(
+			        SELECTEDVALUE(DimCalendar[Quarter], -1) = -1, 
+			        SELECTEDVALUE(DimCalendar[Month], -1) <> -1
+			    ),
+			    BLANK(), 
+			    SWITCH(
+			        SELECTEDVALUE(SelectedAnalysisAttribute1[SelectedKPIAlias]),
+			        "Total Datapoints", 
+			        CALCULATE(
+			            [CountDatapoints], 
+			            PREVIOUSQUARTER(DimCalendar[Date])
+			        ), 
+			        "Data Submissions", 
+			        CALCULATE(
+			            [CountCommunitySubmissions], 
+			            PREVIOUSQUARTER(DimCalendar[Date])
+			        ), 
+			        "Distinct Communities", 
+			        CALCULATE(
+			            [CountDistintCommunities], 
+			            PREVIOUSQUARTER(DimCalendar[Date])
+			        ), 
+			        "Total Inflow", 
+			        CALCULATE(
+			            [SumInflow], 
+			            PREVIOUSQUARTER(DimCalendar[Date])
+			        ), 
+			        "Total Outflow", 
+			        CALCULATE(
+			            [SumOutflow], 
+			            PREVIOUSQUARTER(DimCalendar[Date])
+			        ), 
+			        "Moved to Housing", 
+			        CALCULATE(
+			            [SumMovedToHousing], 
+			            PREVIOUSQUARTER(DimCalendar[Date])
+			        ), 
+			        "Moved to Inactive", 
+			        CALCULATE(
+			            [SumMovedToInactive], 
+			            PREVIOUSQUARTER(DimCalendar[Date])
+			        ), 
+			        "Aged In", 
+			        CALCULATE(
+			            [SumAgedIn], 
+			            PREVIOUSQUARTER(DimCalendar[Date])
+			        ), 
+			        "Newly Identified", 
+			        CALCULATE(
+			            [SumNewlyIdentified], 
+			            PREVIOUSQUARTER(DimCalendar[Date])
+			        ), 
+			        "Returned from Housing", 
+			        CALCULATE(
+			            [SumReturnedFromHousing], 
+			            PREVIOUSQUARTER(DimCalendar[Date])
+			        ), 
+			        "Returned from Inactive", 
+			        CALCULATE(
+			            [SumReturnedFromInactive], 
+			            PREVIOUSQUARTER(DimCalendar[Date])
+			        ), 
+			        "Latest Rpt. Active Homeless", 
+			        CALCULATE(
+			            [CalculateLatestReportedActiveHomelessness], 
+			            PREVIOUSQUARTER(DimCalendar[Date])
+			        ),
+			        "Net Change Outflow/Inflow",
+			        CALCULATE(
+			            [CalculateNetChange], 
+			            PREVIOUSQUARTER(DimCalendar[Date])
+			        )
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: Time Series Analysis
+		lineageTag: 5dad0db6-264e-4a26-bd5a-5c05b710632b
+
+	measure CalculateSameKPILastMonth = ```
+			
+			IF(
+			    SELECTEDVALUE(DimCalendar[Month], -1) = -1, 
+			        BLANK(), 
+			    SWITCH(
+			        SELECTEDVALUE(SelectedAnalysisAttribute1[SelectedKPIAlias]),
+			        "Total Datapoints", 
+			        CALCULATE(
+			            [CountDatapoints], 
+			            PREVIOUSMONTH(DimCalendar[Date])
+			        ), 
+			        "Data Submissions", 
+			        CALCULATE(
+			            [CountCommunitySubmissions], 
+			            PREVIOUSMONTH(DimCalendar[Date])
+			        ), 
+			        "Distinct Communities", 
+			        CALCULATE(
+			            [CountDistintCommunities], 
+			            PREVIOUSMONTH(DimCalendar[Date])
+			        ), 
+			        "Total Inflow", 
+			        CALCULATE(
+			            [SumInflow], 
+			            PREVIOUSMONTH(DimCalendar[Date])
+			        ), 
+			        "Total Outflow", 
+			        CALCULATE(
+			            [SumOutflow], 
+			            PREVIOUSMONTH(DimCalendar[Date])
+			        ), 
+			        "Moved to Housing", 
+			        CALCULATE(
+			            [SumMovedToHousing], 
+			            PREVIOUSMONTH(DimCalendar[Date])
+			        ), 
+			        "Moved to Inactive", 
+			        CALCULATE(
+			            [SumMovedToInactive], 
+			            PREVIOUSMONTH(DimCalendar[Date])
+			        ), 
+			        "Aged In", 
+			        CALCULATE(
+			            [SumAgedIn], 
+			            PREVIOUSMONTH(DimCalendar[Date])
+			        ), 
+			        "Newly Identified", 
+			        CALCULATE(
+			            [SumNewlyIdentified], 
+			            PREVIOUSMONTH(DimCalendar[Date])
+			        ), 
+			        "Returned from Housing", 
+			        CALCULATE(
+			            [SumReturnedFromHousing], 
+			            PREVIOUSMONTH(DimCalendar[Date])
+			        ), 
+			        "Returned from Inactive", 
+			        CALCULATE(
+			            [SumReturnedFromInactive], 
+			            PREVIOUSMONTH(DimCalendar[Date])
+			        ), 
+			        "Latest Rpt. Active Homeless", 
+			        CALCULATE(
+			            [CalculateLatestReportedActiveHomelessness], 
+			            PREVIOUSMONTH(DimCalendar[Date])
+			        ),
+			        "Net Change Outflow/Inflow",
+			        CALCULATE(
+			            [CalculateNetChange], 
+			            PREVIOUSMONTH(DimCalendar[Date])
+			        )
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: Time Series Analysis
+		lineageTag: 22920a28-00c3-4eb9-bb91-e4a9b9755ac6
+
+	measure CalculateQoQChange =
+			
+			IF(
+			    ISBLANK([CalculateSameKPILastQuarter]),
+			    BLANK(),
+			    [CalculateDynamicKPIReference] - [CalculateSameKPILastQuarter]
+			)
+		displayFolder: Time Series Analysis
+		lineageTag: 6371f2bd-e606-4f04-bd88-5ce3bb133769
+
+		formatStringDefinition = "+#,###;-#,###;0"
+
+	measure CalculateMoMChange = ```
+			
+			IF(
+			    ISBLANK([CalculateSameKPILastMonth]), 
+			    BLANK(), 
+			    [CalculateDynamicKPIReference] - [CalculateSameKPILastMonth]
+			)
+			```
+		displayFolder: Time Series Analysis
+		lineageTag: 2b922534-9d92-4f56-9a6a-4d77d780b68f
+
+		formatStringDefinition = "+#,###;-#,###;0"
+
+	measure PctYoYChange = ```
+			
+			DIVIDE(
+			    [CalculateYoYChange], 
+			    [CalculateSameKPILastYear]
+			)
+			```
+		displayFolder: Time Series Analysis
+		lineageTag: c933afa2-d040-4492-9df3-d3b134a5ad21
+
+		formatStringDefinition = "+0.00%▲;-0.00%▼;0.00%"
+
+	measure PctQoQChange = ```
+			
+			DIVIDE(
+			    [CalculateQoQChange], 
+			    [CalculateSameKPILastQuarter]
+			)
+			```
+		displayFolder: Time Series Analysis
+		lineageTag: a105c147-1997-45aa-b84b-2effa998257f
+
+		formatStringDefinition = "+0.00%▲;-0.00%▼;0.00%"
+
+	measure PctMoMChange = ```
+			
+			DIVIDE(
+			    [CalculateMoMChange], 
+			    [CalculateSameKPILastMonth]
+			)
+			```
+		displayFolder: Time Series Analysis
+		lineageTag: bddbae99-0907-4c2d-b8a0-318419270441
+
+		formatStringDefinition = "+0.00%▲;-0.00%▼;0.00%"
+
+	measure CalculateNetChange =
+			
+			[SumInflow] - [SumOutflow]
+		displayFolder: Totals
+		lineageTag: a2b4e146-6800-4675-84e2-5a61545e7990
+
+		formatStringDefinition = "+#,###;-#,###;0"
+
+	measure SumActiveHomeless = ```
+			
+			CALCULATE(
+			    SUM(
+			        FactSubmissionValues[aggregate_count]
+			    ), 
+			    DimMetric[name_en] = "Active Homeless"
+			)
+			```
+		formatString: #,0
+		displayFolder: Totals
+		lineageTag: 1ab3ac78-1a67-4926-b0af-2a4f3500eb6e
+
+	measure Calculate12MonthMovingAvgActiveHomeless =
+			
+			VAR NumOfMonths = 12
+			VAR LastCurrentDate =
+			    MAX(DimCalendar[Date])
+			VAR Period =
+			    DATESINPERIOD (DimCalendar[Date], LastCurrentDate, - NumOfMonths, MONTH )
+			VAR Result =
+			    CALCULATE (
+			        AVERAGEX (
+			            VALUES(DimCalendar[YearMonth]),
+			            [SumActiveHomeless]
+			        ),
+			        Period
+			    )
+			VAR FirstDateInPeriod = MINX (Period, DimCalendar[Date])
+			VAR LastDateWithSubmission = MAX(FormSubmissions[reporting_period])
+			RETURN
+			    IF (FirstDateInPeriod <= LastDateWithSubmission, Result)
+		formatString: #,0.0
+		displayFolder: Ratios
+		lineageTag: c080c954-c709-42c3-b385-29f1a79fa858
+
+	measure PctMovedToHousingOfActive = ```
+			
+			DIVIDE(
+			    [SumMovedToHousing], 
+			    [SumActiveHomeless]
+			)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Ratios
+		lineageTag: 365cb870-77fd-4f97-ba18-9dd3c2025bfe
+
+	measure PctNewlyIdentifiedOfActive = ```
+			
+			DIVIDE(
+			    [SumNewlyIdentified], 
+			    [SumActiveHomeless]
+			)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Ratios
+		lineageTag: c1de2574-233a-40d8-9ba6-a56c19327715
+
+	measure AvgReturnedFromHousingPerMovedToHousing = ```
+			
+			DIVIDE(
+			    [SumReturnedFromHousing], 
+			    [SumMovedToHousing]
+			)
+			```
+		formatString: 0.00
+		displayFolder: Ratios
+		lineageTag: 24db9933-8d0f-4fb1-b9f7-d106baea695b
+
+	measure AvgReturnedFromInactivePerMovedToInactive = ```
+			
+			DIVIDE(
+			    [SumReturnedFromInactive], 
+			    [SumMovedToInactive]
+			)
+			```
+		formatString: #,0.00
+		displayFolder: Ratios
+		lineageTag: 47cf4d80-8f61-4c93-9017-00047f8a75e0
+
+	measure TitleScatterplot = ```
+			
+			"Scatterplot: " & SELECTEDVALUE(SelectedAnalysisAttribute1[SelectedKPIAlias]) & 
+			" vs. " & SELECTEDVALUE(SelectedAnalysisAttribute2[SelectedKPIAlias]) & " by Community"
+			```
+		displayFolder: Miscellaneous
+		lineageTag: e407a3c6-1dc6-4e9d-9a1e-c39f097f886d
+
+	measure EarliestSubmission =
+			
+			CALCULATE(
+			    MIN(FormSubmissions[reporting_period])
+			)
+		formatString: yyyy-mm-dd
+		displayFolder: Metadata
+		lineageTag: e472e939-f7da-4809-90fe-a2d68e3d601a
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure LatestSubmission =
+			
+			CALCULATE(
+			    MAX(FormSubmissions[reporting_period])
+			)
+		formatString: yyyy-mm-dd
+		displayFolder: Metadata
+		lineageTag: ced8eed0-df2d-481c-b103-f8086dece2b2
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure CountMonths =
+			
+			DATEDIFF([EarliestSubmission], [LatestSubmission], MONTH) + 1
+		formatString: #,0
+		displayFolder: Metadata
+		lineageTag: 703efffc-5390-4aab-9bdb-4fa0c5f15076
+
+	measure CountDatapoints =
+			
+			CALCULATE(
+			    COUNTROWS(
+			        FactSubmissionValues
+			    )
+			)
+		formatString: #,0
+		displayFolder: Metadata
+		lineageTag: 39dcac0e-d942-4879-9030-cfa399e911ba
+
+	measure AvgDatapointsPerSubmission = ```
+			
+			DIVIDE(
+			    [CountDatapoints], 
+			    [CountCommunitySubmissions]
+			)
+			```
+		displayFolder: Metadata
+		lineageTag: d7b28f90-ecb1-4cbc-a49f-28d319540347
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure PctAgedInOfChronic = ```
+			
+			CALCULATE(
+			    DIVIDE(
+			        [SumAgedIn], 
+			        [SumInflow]
+			    ),
+			    DimPopulation[population_en] = "Chronic"
+			)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Ratios
+		lineageTag: b617b564-46a2-4251-94ee-9a8eace12b15
+
+	measure KPIAnalysisTitle2 = ```
+			
+			SELECTEDVALUE(SelectedAnalysisAttribute1[SelectedKPIAlias]) & 
+			" Breakdown by " & 
+			"Community"
+			```
+		displayFolder: Miscellaneous
+		lineageTag: efb2d021-663f-45ec-a167-b347de9f48a3
+
+	measure CalculateMapBarColour = ```
+			
+			SWITCH(
+			    TRUE(), 
+			    [PctChange2024To2025] > 0, 1, 
+			    [PctChange2024To2025] < 0, -1, 
+			    [PctChange2024To2025] = 0, 0, 
+			    ISBLANK([PctChange2024To2025]), 0,  
+			    0
+			)
+			```
+		formatString: 0
+		displayFolder: Miscellaneous
+		lineageTag: a2a8b025-c2cd-466b-9217-2abe8f32c08c
+
+	measure CountDistintCommunitiesSpecialBehaviour = ```
+			
+			
+			IF(
+			    SELECTEDVALUE(SelectedAnalysisAttribute1[SelectedKPIAlias]) = "Distinct Communities", 
+			    BLANK(), 
+			    [CountDistintCommunities]
+			)
+			```
+		formatString: #,0
+		displayFolder: Submissions
+		lineageTag: 752e6436-9d7e-44f6-bfd9-efbfd6b8a89b
+
+	measure MedianDaysElapsed =
+			
+			CALCULATE(
+			    MEDIAN(
+			        FormSubmissions[days_to_submit]
+			    )
+			)
+		formatString: #,0
+		displayFolder: Submissions
+		lineageTag: 68466996-7494-467c-9991-10bc60b7fcfc
+
+	measure DistinctSubmitters =
+			
+			DISTINCTCOUNTNOBLANK(
+			    FormSubmissions[submitter_email]
+			)
+		formatString: 0
+		displayFolder: Submissions
+		lineageTag: b6ca440e-98ad-4aa1-a9b1-d36cb1ae4566
+
+	measure PctofCommunities = ```
+			
+			DIVIDE(
+			    [CountDistintCommunities], 
+			    [CountCommunitiesAll]
+			)
+			```
+		formatString: 0%;-0%;0%
+		displayFolder: Submissions
+		lineageTag: 6992836e-1ed5-4ed5-9a77-e54f4ae9ab11
+
+	measure CountDistinctCommunitiesWithZero = ```
+			
+			VAR result = 
+			    CALCULATE(
+			        DISTINCTCOUNT(
+			            FormSubmissions[community_id]
+			        )
+			    )
+			
+			RETURN 
+			
+			IF(
+			    ISBLANK(result), 
+			    0, 
+			    result
+			)
+			```
+		formatString: 0
+		displayFolder: Submissions
+		lineageTag: d86323ad-d6b3-4156-a4b6-268a51f9a379
+
+	measure CountCommunitiesAll =
+			
+			CALCULATE(
+			    COUNTROWS(
+			        DimCommunity
+			    )
+			)
+		formatString: 0
+		displayFolder: Submissions
+		lineageTag: 3cfad3ea-c2c9-46df-b563-8de60e5c5b8c
+
+	measure CalculateDidNotSubmit = ```
+			
+			CALCULATE(
+			    COUNTROWS(
+			        FILTER(
+			            DimCommunity, 
+			            CALCULATE([CountCommunitySubmissions]) = 0 
+			        )
+			    )
+			)
+			```
+		formatString: 0
+		displayFolder: Submissions
+		lineageTag: 88b855bc-e87c-4108-a503-bf0056ef7fed
+
+	measure CountSubmissionsByDaysElapsed = ```
+			
+			CALCULATE(
+			    [CountSubmissionsByDaysElapsedAll], 
+			    USERELATIONSHIP(DimTimeElapsed[Value], FormSubmissions[days_to_submit])
+			)
+			```
+		formatString: 0
+		displayFolder: Cycle Times
+		lineageTag: 46fddaa4-d87a-4f3d-a3e8-e6d9fa159349
+
+	measure CountSubmissionsByMinutesElapsed = ```
+			
+			CALCULATE(
+			    [CountSubmissionsByMinutesElapsedAll], 
+			    USERELATIONSHIP(DimTimeElapsed[Value], FormSubmissions[submission_timer_minutes_roundup])
+			)
+			```
+		formatString: 0
+		displayFolder: Cycle Times
+		lineageTag: 5078845e-c5fc-4eb8-ab0e-b95fa02e6488
+
+	measure CountSubmissionsByDaysElapsedAll = ```
+			
+			CALCULATE(
+			    COUNTROWS(
+			        FormSubmissions
+			    ), 
+			    NOT(ISBLANK(FormSubmissions[days_to_submit]))
+			)
+			```
+		formatString: 0
+		displayFolder: Cycle Times
+		lineageTag: 1b64f5f8-239f-4f72-8337-d40382460541
+
+	measure CountSubmissionsByMinutesElapsedAll = ```
+			
+			CALCULATE(
+			    COUNTROWS(
+			        FormSubmissions
+			    ), 
+			    NOT(ISBLANK(FormSubmissions[submission_timer_minutes_roundup]))
+			)
+			```
+		formatString: 0
+		displayFolder: Cycle Times
+		lineageTag: ce4a221c-fedc-4aea-b31d-b75bad77f9c7
+
+	measure CountSubmissionsByDaysElapsedRunningTotal = ```
+			
+			VAR SelectedNumber = SELECTEDVALUE(DimTimeElapsed[Value]) 
+			
+			RETURN 
+			
+			CALCULATE(
+			    COUNTROWS(
+			        FormSubmissions
+			    ), 
+			    NOT(ISBLANK(FormSubmissions[days_to_submit])), 
+			    FormSubmissions[days_to_submit] <= SelectedNumber
+			)
+			```
+		formatString: 0
+		displayFolder: Cycle Times
+		lineageTag: 19e569c1-e1b1-4df3-9b70-407cdae706d3
+
+	measure CountSubmissionsByMinutesElapsedRunningTotal = ```
+			
+			VAR SelectedNumber = SELECTEDVALUE(DimTimeElapsed[Value]) 
+			
+			RETURN 
+			
+			CALCULATE(
+			    COUNTROWS(
+			        FormSubmissions
+			    ), 
+			    NOT(ISBLANK(FormSubmissions[submission_timer_minutes_roundup])), 
+			    FormSubmissions[submission_timer_minutes_roundup] <= SelectedNumber
+			)
+			```
+		formatString: 0
+		displayFolder: Cycle Times
+		lineageTag: 7bc5ad80-df19-4393-8dbb-d1729971807b
+
+	measure PctDaysElapsedRunningTotalOfAll = ```
+			
+			DIVIDE(
+			    [CountSubmissionsByDaysElapsedRunningTotal], 
+			    [CountSubmissionsByDaysElapsedAll]
+			)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Cycle Times
+		lineageTag: c8d24beb-ac41-4b9d-8a6d-1bef6f59c750
+
+	measure PctMinutesElapsedRunningTotalOfAll = ```
+			
+			DIVIDE(
+			    [CountSubmissionsByMinutesElapsedRunningTotal], 
+			    [CountSubmissionsByMinutesElapsedAll]
+			)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Cycle Times
+		lineageTag: b8797d4f-2933-4281-9dda-c0da9ee8266c
+
+	measure CalculateSubmitted = ```
+			
+			CALCULATE(
+			    COUNTROWS(
+			        FILTER(
+			            DimCommunity, 
+			            CALCULATE([CountCommunitySubmissions]) > 0 
+			        )
+			    )
+			)
+			```
+		formatString: 0
+		displayFolder: Submissions
+		lineageTag: c6556f6c-c476-4776-9b96-722fbdb828ca
+
+	measure Calculate12MonthAvg = ```
+			
+			VAR LatestSubmission = [LatestSubmission] 
+			
+			RETURN 
+			
+			CALCULATE(
+			    AVERAGEX(
+			        VALUES(DimCalendar[YearMonth]), 
+			        [CalculateDynamicKPIReference]
+			    ), 
+			    DimCalendar[Date] <= LatestSubmission, 
+			    DimCalendar[Date] >= (LatestSubmission - 365)
+			)
+			```
+		displayFolder: Analysis
+		lineageTag: 312b6428-00db-446f-a755-723ad8eeeff1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure PctSubpopOfPopTotal = ```
+			
+			VAR SelectedPop = SELECTEDVALUE(DimPopulation[population_en]) 
+			VAR ResultForSelectedPop = [CalculateDynamicKPIReference]
+			VAR TotalForSelectedPop = 
+			    CALCULATE(
+			        [CalculateDynamicKPIReference], 
+			        REMOVEFILTERS(DimPopulation), 
+			        DimPopulation[population_en] = SelectedPop, 
+			        DimPopulation[sub_population_en] = "Total"
+			    )
+			
+			RETURN 
+			
+			DIVIDE(
+			    ResultForSelectedPop, 
+			    TotalForSelectedPop
+			)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Analysis
+		lineageTag: 1dd7bf84-777b-41c6-be82-0d32b4a42669
+
+	measure SumAggregateValuesWithEdits = ```
+			
+			
+			CALCULATE(
+			    SUM(
+			        FactSubmissionValues[aggregate_count]
+			    )
+			) +
+			CALCULATE(
+			    SUM(
+			        FactSubmissionValuesEdit[aggregate_count]
+			    ), 
+			    USERELATIONSHIP(FormSubmissions[submission_id], FactSubmissionValuesEdit[submission_id]), 
+			    USERELATIONSHIP(DimGender[id], FactSubmissionValuesEdit[gender_id]), 
+			    USERELATIONSHIP(DimPopulation[id], FactSubmissionValuesEdit[population_id]), 
+			    USERELATIONSHIP(DimMetric[id], FactSubmissionValuesEdit[metric_id])
+			)
+			```
+		formatString: 0
+		displayFolder: Data Validation
+		lineageTag: 954713fe-f822-46a1-b38f-a03599c6fe86
+
+	measure CountSubmissionsNew = ```
+			
+			CALCULATE(
+			    COUNTROWS(
+			        FormSubmissions
+			    ), 
+			    FormSubmissions[submission_type] = "New"
+			)
+			```
+		formatString: #,0
+		displayFolder: Data Validation
+		lineageTag: a048d118-af88-404a-a468-cc4ea17db35c
+
+	measure CountSubmissionsEdit = ```
+			
+			CALCULATE(
+			    COUNTROWS(
+			        FormSubmissions
+			    ), 
+			    FormSubmissions[submission_type] = "Edit"
+			)
+			```
+		formatString: 0
+		displayFolder: Data Validation
+		lineageTag: e9f8a44f-ab7a-4a08-9818-2a3aabfb4c9f
+
+	measure CountSubmissionsDuplicateFlag = ```
+			
+			SUMX(
+			    VALUES(DimCommunity[name_en]), 
+			    SUMX(
+			        VALUES(DimCalendar[Date]), 
+			        IF(
+			            [CountCommunitySubmissions] > 1, 
+			            1
+			        )
+			    )
+			)
+			
+			```
+		formatString: 0
+		displayFolder: Data Validation
+		lineageTag: d12bd577-bb0f-44f8-988c-a4f80822287c
+
+	measure SumAggregateValuesLastYear = ```
+			
+			CALCULATE(
+			    [SumAggregateValues],
+			    SAMEPERIODLASTYEAR(DimCalendar[Date]) 
+			)
+			```
+		formatString: #,0
+		displayFolder: Data Validation
+		lineageTag: 62b04d60-f5da-4888-a28c-0bc99a138597
+
+	measure CalculateChangeVsLastYear = [SumAggregateValues] - [SumAggregateValuesLastYear]
+		formatString: #,0
+		lineageTag: 620c3126-fa86-4051-a30e-b66aad6bbcfb
+
+	measure SelectedSubmissionIDs = ```
+			
+			CONCATENATEX(
+			    FormSubmissions, 
+			    FormSubmissions[submission_id], "; "
+			)
+			```
+		lineageTag: 0b3b72a9-0ff1-46e5-98c3-81e5bb769a5e
+
+	measure CalculateChangePctVsLastYear = ```
+			
+			DIVIDE(
+			    [CalculateChangeVsLastYear], 
+			    [SumAggregateValuesLastYear]
+			)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 874c0d00-5e85-470b-9e8f-1890abe54467
+
+	measure CalculateAggregateValuesLastMonth = ```
+			
+			CALCULATE(
+			    [SumAggregateValues], 
+			    DATEADD(DimCalendar[Date], -1, MONTH)
+			)
+			```
+		formatString: #,0
+		lineageTag: 93e312ee-480a-49b1-9b74-bbe8c4112368
+
+	measure CalculateChangeVsLastMonth =
+			
+			[SumAggregateValues] - [CalculateAggregateValuesLastMonth]
+		formatString: #,0
+		lineageTag: 3a08bd3f-2cd3-43c8-bd4d-44e232fa6fd0
+
+	measure CalculateChangePctVsLastMonth = ```
+			
+			DIVIDE(
+			    [CalculateChangeVsLastMonth], 
+			    [CalculateAggregateValuesLastMonth]
+			)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 9e3810c8-6ec3-438a-8b13-33dbeeefdaf9
+
+	measure SubmissionIcon = ```
+			
+			IF(
+			    [CalculateSubmitted] >= 1, 
+			    1, 
+			    0
+			)
+			```
+		formatString: 0
+		lineageTag: 387e3537-00e5-488c-9313-cc80ec8740ff
+
+	measure 'actual total' = MAx(HRIF_Projects[actual_total])
+		formatString: 0
+		displayFolder: HRIF
+		lineageTag: 6e1fd8f9-fb61-4140-807c-52bc1a73df9a
+
+	measure 'Aim Card Title' = ```
+			
+			VAR _Metric = selectedvalue(HRIF_Projects[Metric_Name])
+			VAR _Population = SELECTEDVALUE(HRIF_Projects[Pop_Subpop_Name])
+			RETURN
+			    "Monthly Aim"
+			
+			```
+		displayFolder: HRIF
+		lineageTag: f8d68d77-9455-433b-9fc6-63af2e1a1149
+
+	measure 'Average Metric Card Title' = ```
+			
+			VAR _Metric = MAX(HRIF_Projects[Metric_Name])
+			VAR _Population = MAX(HRIF_Projects[Pop_Subpop_Name])
+			RETURN
+			    "Average Since Project Start Date"
+			
+			```
+		displayFolder: HRIF
+		lineageTag: 1445c527-f469-45c3-bc88-846d0e1125ce
+
+	measure 'Average Monthly Value Since Start' = ```
+			
+			VAR ImplDate     = MAX(HRIF_Projects[project_start_date])
+			VAR MetricID     = MAX(HRIF_Projects[data_point])
+			VAR PopID        = MAX(HRIF_Projects[target_population])
+			VAR CommunityID  = MAX(HRIF_Projects[community_id])
+			VAR ProjectEnd   = MAX(HRIF_Projects[project_end_date])
+			
+			-- Exit early if something is not selected
+			VAR MissingContext = 
+			    ISBLANK(ImplDate) || ISBLANK(MetricID) || ISBLANK(PopID) || ISBLANK(CommunityID)
+			
+			-- Latest reported month for this context
+			VAR LastReported =
+			    CALCULATE(
+			        MAX(FormSubmissions[reporting_period]),
+			        FormSubmissions[community_id] = CommunityID,
+			        factsubmissionvalues[population_id] = PopID,
+			        factsubmissionvalues[metric_id] = MetricID
+			    )
+			
+			-- Define analysis end date
+			VAR EndDate = 
+			    IF(
+			        NOT ISBLANK(ProjectEnd) && NOT ISBLANK(LastReported),
+			        MIN(ProjectEnd, LastReported),
+			        COALESCE(ProjectEnd, LastReported)
+			    )
+			
+			-- Filter reporting periods between impl and end
+			VAR ValidPeriods =
+			    FILTER(
+			        ALL(FormSubmissions),
+			        FormSubmissions[community_id] = CommunityID &&
+			        FormSubmissions[reporting_period] >= ImplDate &&
+			        FormSubmissions[reporting_period] <= EndDate
+			    )
+			
+			-- Total count for valid months
+			VAR TotalValue =
+			    CALCULATE(
+			        SUM(factsubmissionvalues[aggregate_count]),
+			        ValidPeriods,
+			        factsubmissionvalues[metric_id] = MetricID,
+			        factsubmissionvalues[population_id] = PopID
+			    )
+			
+			-- Count of reporting months
+			VAR PeriodCount =
+			    CALCULATE(
+			        DISTINCTCOUNT(FormSubmissions[reporting_period]),
+			        ValidPeriods,
+			        factsubmissionvalues[metric_id] = MetricID,
+			        factsubmissionvalues[population_id] = PopID
+			    )
+			
+			RETURN
+			IF(
+			    MissingContext,
+			    BLANK(),
+			    IF(PeriodCount > 0, DIVIDE(TotalValue, PeriodCount), BLANK())
+			)
+			
+			```
+		displayFolder: HRIF
+		lineageTag: f0ed191f-fcad-4b22-b94c-02eae963ab1f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure AxisMin = MIN(MAX(HRIF_Projects[target_total]), MAX(HRIF_Projects[actual_total]))
+		displayFolder: HRIF
+		lineageTag: d6a6f057-bc0c-4045-9c51-c0e35c42543b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Between Line' = ```
+			
+			VAR Metric = SELECTEDVALUE(HRIF_Projects[data_point])
+			VAR Pop = SELECTEDVALUE(HRIF_Projects[target_population])
+			VAR Actual = [HRIF Aggregate Count]
+			VAR Baseline = Max(HRIF_Projects[avg_project_metric_12months])
+			VAR HigherIsBetter = IF(Metric = 2, TRUE(), FALSE())
+			VAR ImplDate = SELECTEDVALUE('HRIF_Projects'[project_start_date])
+			Var aim= SELECTEDVALUE(HRIF_Projects[monthly_aim])
+			RETURN
+			IF(
+			    MAX(HRIF_Communities_Data[reporting_period]) >= ImplDate,  -- Check if the reporting period is after implementation date
+			    IF(
+			        (HigherIsBetter && Actual > Baseline && Actual < aim) ||
+			        (NOT HigherIsBetter && Actual < Baseline && Actual > aim),
+			        Actual,
+			        BLANK()
+			    ),
+			    BLANK()  -- Return BLANK if the reporting period is before the implementation date
+			)
+			
+			```
+		displayFolder: HRIF
+		lineageTag: 24a80a0f-00ad-4c08-9522-05cf544ef274
+
+	measure 'Cards Title' = ```
+			
+			VAR _Metric = selectedvalue(HRIF_Projects[Metric_Name])
+			VAR _Population = SELECTEDVALUE(HRIF_Projects[Pop_Subpop_Name])
+			RETURN
+			    _Metric & " of " & _Population &" Population"
+			
+			```
+		displayFolder: HRIF
+		lineageTag: eb18c056-50d3-41c7-bc57-86cbf765dd35
+
+	measure '% Change Since Start' = ```
+			
+			VAR ImplDate     = MAX(HRIF_Projects[project_start_date])
+			VAR EndDate      = MAX(HRIF_Projects[project_end_date])
+			VAR CommunityID  = MAX(HRIF_Projects[community_id])
+			VAR PopID        = MAX(HRIF_Projects[target_population])
+			VAR MetricID     = 1
+			VAR Composite    = MAX(HRIF_ActiveHomelessProjection[composite_key])
+			
+			VAR MissingInputs = ISBLANK(CommunityID) || ISBLANK(PopID) || ISBLANK(ImplDate) || ISBLANK(EndDate)
+			
+			-- Value at project start
+			VAR StartActual =
+			    CALCULATE(
+			        SUM(HRIF_Communities_Data[aggregate_count]),
+			        HRIF_Communities_Data[composite_key] = Composite,
+			        HRIF_Communities_Data[reporting_period] = ImplDate,
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID
+			    )
+			
+			-- Latest actual value
+			VAR LatestMonthActual =
+			    CALCULATE(
+			        MAX(HRIF_Communities_Data[reporting_period]),
+			        HRIF_Communities_Data[composite_key] = Composite,
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID,
+			        HRIF_Communities_Data[reporting_period] <= EndDate
+			    )
+			
+			VAR LatestActual =
+			    CALCULATE(
+			        SUM(HRIF_Communities_Data[aggregate_count]),
+			        HRIF_Communities_Data[composite_key] = Composite,
+			        HRIF_Communities_Data[reporting_period] = LatestMonthActual,
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID
+			    )
+			
+			-- Latest projected values
+			VAR LatestMonthProj =
+			    CALCULATE(
+			        MAX('HRIF_ActiveHomelessProjection'[reporting_period]),
+			        'HRIF_ActiveHomelessProjection'[composite_key] = Composite,
+			        'HRIF_ActiveHomelessProjection'[reporting_period] <= EndDate,
+			        'HRIF_ActiveHomelessProjection'[reporting_period]=LatestMonthActual
+			    )
+			
+			VAR ProjectedWithout =
+			    CALCULATE(
+			        MAX('HRIF_ActiveHomelessProjection'[projected_value]),
+			        'HRIF_ActiveHomelessProjection'[composite_key] = Composite,
+			        'HRIF_ActiveHomelessProjection'[reporting_period] = LatestMonthProj
+			    )
+			
+			VAR ProjectedWith =
+			    CALCULATE(
+			        MAX('HRIF_ActiveHomelessProjection'[expected_value_with_goal]),
+			        'HRIF_ActiveHomelessProjection'[composite_key] = Composite,
+			        'HRIF_ActiveHomelessProjection'[reporting_period] = LatestMonthProj
+			    )
+			
+			-- Percentage changes
+			VAR ActualChange = 
+			    IF(
+			        NOT ISBLANK(StartActual) && StartActual <> 0,
+			        DIVIDE(LatestActual - StartActual, StartActual),
+			        BLANK()
+			    )
+			
+			VAR ProjectedWithoutChange =
+			    IF(
+			        NOT ISBLANK(StartActual) && StartActual <> 0,
+			        DIVIDE(ProjectedWithout - StartActual, StartActual),
+			        BLANK()
+			    )
+			
+			VAR ProjectedWithChange =
+			    IF(
+			        NOT ISBLANK(StartActual) && StartActual <> 0,
+			        DIVIDE(ProjectedWith - StartActual, StartActual),
+			        BLANK()
+			    )
+			
+			RETURN
+			IF(
+			    MissingInputs || ISBLANK(LatestMonthProj) || ISBLANK(StartActual),
+			    "Data unavailable",
+			    FORMAT(ActualChange, "0.0%") & " from " &  StartActual &" to "&LatestActual & UNICHAR(10) & "since " & format(ImplDate, "yyyy-mm-dd") & " as of " & format(LatestMonthProj, "yyyy-mm-dd")
+			
+			)
+			
+			```
+		displayFolder: HRIF
+		lineageTag: 8350ef92-80fb-4360-b117-71f0ae3ec2b3
+
+	measure 'Data Point Tooltip' = ```
+			
+			VAR DateShown    = MAX(HRIF_Communities_Data[reporting_period])
+			VAR CommunityID  = MAX(HRIF_Projects[community_id])
+			VAR PopID        = MAX(HRIF_Projects[target_population])
+			VAR MetricID     = MAX(HRIF_Projects[data_point])
+			var compositekey= max(HRIF_Projects[composite_key])
+			-- Actual value for this point
+			VAR Actual =
+			    CALCULATE(
+			        SUM(HRIF_Communities_Data[aggregate_count]),
+			        HRIF_Communities_Data[composite_key] = compositekey,
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID,
+			        HRIF_Communities_Data[reporting_period] = DateShown
+			    )
+			
+			-- HRIF event (if any)
+			VAR Event =
+			    CALCULATE(
+			        SELECTEDVALUE(HRIF_Events[hrif_event]),
+			        HRIF_Events[composite_key] = compositekey,
+			        HRIF_Events[event_date] = DateShown
+			    )
+			
+			-- HRIF notes (if any)
+			VAR Notes =
+			    CALCULATE(
+			        SELECTEDVALUE(HRIF_Events[notes]),
+			        HRIF_Events[composite_key] = compositekey,
+			        HRIF_Events[event_date] = DateShown
+			    )
+			
+			-- Output formatted tooltip
+			RETURN
+			IF(
+			    ISBLANK(DateShown),
+			    "No date selected",
+			    FORMAT(DateShown, "yyyy-mm-dd") & UNICHAR(10) &
+			    "Aggregate Value: " & FORMAT(Actual, "#,##0") &
+			    IF(NOT ISBLANK(Event), UNICHAR(10) & "HRIF Event: " & Event, "") &
+			    IF(NOT ISBLANK(Notes), UNICHAR(10) & "HRIF Event Notes: " & Notes, "")
+			)
+			
+			```
+		displayFolder: HRIF
+		lineageTag: cb71b469-42fe-4909-909d-20680b657037
+
+	measure 'end goal' = ```
+			
+			VAR CommunityID  = MAX(HRIF_Projects[community_id])
+			VAR PopID        = MAX(HRIF_Projects[target_population])
+			VAR MetricID     = MAX(HRIF_Projects[data_point])
+			return 
+			calculate(MAx(HRIF_Projects[reduction_at_end_of_project]), HRIF_Projects[community_id]= CommunityID,
+			HRIF_Projects[data_point]=MetricID,
+			HRIF_Projects[target_population]=PopID
+			)
+			```
+		formatString: 0
+		displayFolder: HRIF
+		lineageTag: 543c74bf-3221-4f91-ac51-8775c54609dd
+
+	measure 'HRIF Aggregate Count' =
+			
+			VAR Compositekey   = MAx(HRIF_Projects[composite_key])
+			VAR MetricID = SELECTEDVALUE(HRIF_Projects[data_point])
+			VAR PopID    = SELECTEDVALUE(HRIF_Projects[target_population])
+			
+			RETURN
+			CALCULATE(
+			    SUM(HRIF_Communities_Data[aggregate_count]),
+			    HRIF_Communities_Data[metric_id] = MetricID,
+			    HRIF_Communities_Data[target_population] = PopID,
+			    HRIF_Communities_Data[composite_key] = compositekey
+			)
+		formatString: 0
+		displayFolder: HRIF
+		lineageTag: 296a94ef-f112-475d-8044-e76976f38339
+
+	measure 'HRIF Event Label (Monthly Match)' = ```
+			
+			VAR CurrentDate = SELECTEDVALUE(DimCalendar[Date])
+			VAR CurrentMonth = MONTH(CurrentDate)
+			VAR CurrentYear = YEAR(CurrentDate)
+			
+			RETURN
+			    CALCULATE(
+			        MAX(HRIF_Events[hrif_event]),
+			        FILTER(
+			            HRIF_Events,
+			            MONTH(HRIF_Events[event_date]) = CurrentMonth &&
+			            YEAR(HRIF_Events[event_date]) = CurrentYear
+			        )
+			    )
+			
+			```
+		displayFolder: HRIF
+		lineageTag: b2372f53-dc19-4540-967f-c23880efb64c
+
+	measure 'HRIF Event Notes (Monthly Match)' = ```
+			
+			VAR CurrentDate = SELECTEDVALUE(DimCalendar[Date])
+			VAR CurrentMonth = MONTH(CurrentDate)
+			VAR CurrentYear = YEAR(CurrentDate)
+			
+			RETURN
+			    CALCULATE(
+			        MAX(HRIF_Events[notes]),
+			        FILTER(
+			            HRIF_Events,
+			            MONTH(HRIF_Events[event_date]) = CurrentMonth &&
+			            YEAR(HRIF_Events[event_date]) = CurrentYear
+			        )
+			    )
+			
+			```
+		displayFolder: HRIF
+		lineageTag: 15cd36bf-dcc7-4139-85da-a42f79ac35a1
+
+	measure 'HRIF Event Overlay' = ```
+			
+			VAR CurrentDate = SELECTEDVALUE(DimCalendar[Date])
+			VAR CurrentMonth = MONTH(CurrentDate)
+			VAR CurrentYear = YEAR(CurrentDate)
+			
+			VAR MatchedEvent =
+			    CALCULATE(
+			        COUNTROWS(HRIF_Events),
+			        FILTER(
+			            HRIF_Events,
+			            MONTH(HRIF_Events[event_date]) = CurrentMonth &&
+			            YEAR(HRIF_Events[event_date]) = CurrentYear
+			        )
+			    )
+			
+			RETURN
+			    IF(MatchedEvent > 0, [HRIF Aggregate Count])
+			
+			```
+		formatString: 0
+		displayFolder: HRIF
+		lineageTag: 8f392dfb-ca7e-4e63-b43f-66080fedd9b5
+
+	measure 'HRIF Project Status' = ```
+			
+			VAR CommunityID        = MAX(HRIF_Projects[community_id])
+			VAR MetricID           = MAX(HRIF_Projects[data_point])
+			VAR PopID              = MAX(HRIF_Projects[target_population])
+			VAR ImplDate           = MAX(HRIF_Projects[project_start_date])
+			VAR TerminationDate    = MAX(HRIF_Projects[termination_date])
+			VAR ProjectEndDate     = MAX(HRIF_Projects[project_end_date])
+			VAR BaselinePerMonth   = MAX(HRIF_Projects[avg_project_metric_12months])
+			var ProjectStatus= Max(HRIF_Projects[status])
+			VAR Compositekey = MAX(HRIF_Projects[composite_key])
+			Var pop= MAX(HRIF_Projects[Pop_Subpop_Name])
+			Var metric= MAx(HRIF_Projects[Metric_Name])
+			
+			VAR LatestDate =
+			    CALCULATE(
+			        MAX(HRIF_Communities_Data[reporting_period]),
+			        HRIF_Communities_Data[composite_key] = Compositekey,
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID
+			    )
+			
+			-- Determine valid cutoff
+			VAR CappedEndDate =
+			    IF(
+			        NOT ISBLANK(TerminationDate) && LatestDate > TerminationDate,
+			        TerminationDate,
+			        IF(
+			            NOT ISBLANK(ProjectEndDate) && LatestDate > ProjectEndDate,
+			            ProjectEndDate,
+			            LatestDate
+			        )
+			    )
+			VAR MonthsElapsed   =IF(
+			        NOT(ISBLANK(ImplDate)) && NOT(ISBLANK(LatestDate)) && LatestDate >= ImplDate,
+			        DATEDIFF(LatestDate, ImplDate, MONTH),
+			        BLANK()
+			    )
+			-- Final check: has the project ended?
+			VAR ProjectEnded =
+			    (NOT ISBLANK(TerminationDate) && LatestDate >= TerminationDate) ||
+			    (NOT ISBLANK(ProjectEndDate) && LatestDate >= ProjectEndDate)
+			
+			-- Pre-implementation phase
+			VAR PreCheck =
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(LatestDate), "❔ Data unavailable",
+			        LatestDate < ImplDate, "🕒 Project has not started yet"
+			    )
+			
+			
+			VAR BaselineTotal =round(calculate(max(HRIF_Objectives[value]), HRIF_Objectives[label]="On Track"),2)
+			VAR ActualTotal = calculate(max(HRIF_Objectives[value]), HRIF_Objectives[label]="actual") 
+			
+			VAR HigherIsBetter = MetricID = 2
+			VAR IsOnTrack = IF(HigherIsBetter, ActualTotal >= BaselineTotal,ActualTotal <= BaselineTotal)
+			
+			-- Final output
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(ImplDate) || ISBLANK(BaselinePerMonth) , "❔ Data unavailable",
+			    NOT ISBLANK(PreCheck), PreCheck,
+			    ProjectEnded && IsOnTrack, "✅ Project Ended with community achieving their aims",
+			    ProjectEnded && NOT IsOnTrack, "❌ Project Ended with community not achieving their aims",
+			    NOT ProjectEnded && IsOnTrack, "📈 " &  metric &" are On Track (as of " & FORMAT(CappedEndDate, "yyyy-mm-dd") & ")",
+			    NOT ProjectEnded && NOT IsOnTrack, "⚠️ " &  metric &" are Off Track (as of " & FORMAT(CappedEndDate, "yyyy-mm-dd") & ")",
+			    "❔ Status unclear"
+			)
+			
+			```
+		displayFolder: HRIF
+		lineageTag: 0808105e-d030-42ad-9fe8-76e5a427de6c
+
+	measure LowerBound = ```
+			
+			     0
+			
+			```
+		formatString: 0
+		displayFolder: HRIF
+		lineageTag: 4d9f3583-4ac6-4f97-95c4-4b9af3da3ad1
+
+	measure 'Metric Baseline Tooltip' = ```
+			
+			VAR _Community = SELECTEDVALUE('HRIF_Projects'[community_id])
+			VAR _Baseline = SELECTEDVALUE('HRIF_Projects'[avg_project_metric_12months])
+			VAR _MonthsUsed = SELECTEDVALUE(HRIF_Projects[months_project_metric]) 
+			VAR _MetricName = SELECTEDVALUE(HRIF_Projects[Metric_Name])
+			VAR _Population = SELECTEDVALUE('HRIF_Projects'[Pop_Subpop_Name])
+			RETURN
+			 _MetricName & " baseline is calculated using the 12-month average prior and including the latest submitted date before contract signing date ( " & SELECTEDVALUE(HRIF_Projects[baseline_month])&" )."&
+			UNICHAR(10) &
+			"It reflects " & _MetricName & " for the " & _Population & " population and is based on available months after QBND." & UNICHAR(10) &
+			"This baseline used " & _MonthsUsed & " month" & IF(_MonthsUsed = 1, "", "s") & " of data."
+			
+			
+			```
+		displayFolder: HRIF
+		lineageTag: 606e53b7-a0de-4776-a7e9-e2d11fae2e65
+
+	measure 'Metric Card Title' = ```
+			
+			VAR _Metric = selectedvalue(HRIF_Projects[Metric_Name])
+			VAR _Population = SELECTEDVALUE(HRIF_Projects[Pop_Subpop_Name])
+			RETURN
+			     "Baseline"
+			
+			```
+		displayFolder: HRIF
+		lineageTag: d870938f-7477-453c-bef5-8e8de585443f
+
+	measure 'Metric Timeline Title Progress' = ```
+			
+			VAR _Metric = SELECTEDVALUE(HRIF_Projects[Metric_Name])
+			VAR _Population = MAX(HRIF_Projects[Pop_Subpop_Name])
+			RETURN if ([Community Selection Status]="valid",
+			    _Metric & " of " & _Population &" for HRIF", "Please select a valid community project to see details")
+			
+			```
+		displayFolder: HRIF
+		lineageTag: 402eb9ee-7abb-4421-a7e4-cb0d07828230
+
+	measure 'Off Track Line' = ```
+			
+			VAR Metric = SELECTEDVALUE(HRIF_Projects[data_point])
+			VAR Pop = SELECTEDVALUE(HRIF_Projects[target_population])
+			VAR Actual = [HRIF Aggregate Count]
+			VAR Baseline = SELECTEDVALUE('HRIF_Projects'[avg_project_metric_12months])
+			Var aim= SELECTEDVALUE(HRIF_Projects[monthly_aim])
+			VAR HigherIsBetter = IF(Metric = 2, TRUE(), FALSE())
+			VAR ImplDate = SELECTEDVALUE('HRIF_Projects'[project_start_date])
+			
+			RETURN
+			IF(
+			    MAX(HRIF_Communities_Data[reporting_period]) >= ImplDate,  -- Check if the reporting period is after implementation date
+			    IF(
+			        (HigherIsBetter && Actual < Baseline && Actual < aim) ||
+			        (NOT HigherIsBetter && Actual > Baseline && Actual> aim),
+			        Actual,
+			        BLANK()
+			    ),
+			    BLANK()  -- Return BLANK if the reporting period is before the implementation date
+			)
+			
+			```
+		formatString: 0
+		displayFolder: HRIF
+		lineageTag: bfd76266-b834-43d4-b5ff-4ce9c54fb6a3
+
+	measure 'On Track Line' = ```
+			
+			VAR Metric = SELECTEDVALUE(HRIF_Projects[data_point])
+			VAR Pop = SELECTEDVALUE(HRIF_Projects[target_population])
+			VAR Actual = [HRIF Aggregate Count]
+			VAR Baseline = SELECTEDVALUE('HRIF_Projects'[avg_project_metric_12months])
+			VAR HigherIsBetter = IF(Metric = 2, TRUE(), FALSE())
+			VAR ImplDate = SELECTEDVALUE('HRIF_Projects'[project_start_date])
+			Var aim= SELECTEDVALUE(HRIF_Projects[monthly_aim])
+			RETURN
+			IF(
+			    MAX(HRIF_Communities_Data[reporting_period]) >= ImplDate,  -- Check if the reporting period is after implementation date
+			    IF(
+			        (HigherIsBetter && Actual >= Baseline && Actual >= aim) ||
+			        (NOT HigherIsBetter && Actual <= Baseline && Actual <= aim),
+			        Actual,
+			        BLANK()
+			    ),
+			    BLANK()  -- Return BLANK if the reporting period is before the implementation date
+			)
+			
+			```
+		formatString: 0
+		displayFolder: HRIF
+		lineageTag: 8cc69064-c3f4-4691-9be3-db3ad9752f00
+
+	measure 'Progress Metric Card Title' = ```
+			
+			VAR _Metric =SELECTEDVALUE(HRIF_Projects[Metric_Name])
+			RETURN
+			   "HRIF Project Status for "& _Metric 
+			
+			```
+		displayFolder: HRIF
+		lineageTag: 7c857f4d-c0b4-4d71-8fed-d055b045818b
+
+	measure 'Progress Tooltip' = ```
+			
+			VAR MetricID         = MAX(HRIF_Projects[data_point])
+			VAR Pop              = MAX(HRIF_Projects[target_population])
+			
+			VAR ProjectEnd       = MAX(HRIF_Projects[project_end_date])
+			VAR TerminationDate  = MAX(HRIF_Projects[termination_date])
+			
+			VAR MetricName       = MAX(HRIF_Projects[Metric_Name])
+			VAR PopName          = MAX(HRIF_Projects[Pop_Subpop_Name])
+			VAR CommunityID      = MAX(HRIF_Projects[community_id])
+			var compositekey=      MAX(HRIF_Projects[composite_key])
+			VAR ProjectStart     = MAX(HRIF_Projects[project_start_date])
+			VAR LatestSubmittedDate =
+			    CALCULATE(
+			        MAX(HRIF_Communities_Data[reporting_period]),
+			        HRIF_Communities_Data[composite_key] = compositekey,
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = Pop
+			    )
+			
+			VAR TimelineEnd =
+			    COALESCE(
+			        IF(NOT ISBLANK(TerminationDate) && TerminationDate <= LatestSubmittedDate, TerminationDate),
+			        IF(NOT ISBLANK(ProjectEnd) && ProjectEnd <= LatestSubmittedDate, ProjectEnd),
+			        LatestSubmittedDate
+			    )
+			
+			VAR MonthsElapsed = SELECTEDVALUE(HRIF_Projects[months_after_start])
+			
+			VAR BaselineTotal =calculate(max(HRIF_Objectives[value]), HRIF_Objectives[label]="On Track") 
+			VAR BaselinePerMonth =max(HRIF_Projects[monthly_aim])
+			VAR ActualTotal = calculate(max(HRIF_Objectives[value]), HRIF_Objectives[label]="actual") 
+			
+			VAR HigherIsBetter = MetricID = 2
+			VAR IsOnTrack = IF(HigherIsBetter, ActualTotal >= BaselineTotal,ActualTotal <= BaselineTotal)
+			var endgoal= calculate(max(HRIF_Objectives[value]), HRIF_Objectives[label]="End Goal") 
+			VAR Outcome =
+			    IF(
+			        ISBLANK(ActualTotal),
+			        "data unavailable ❔",
+			        IF(IsOnTrack, "on track ✅", "off track ❌")
+			    )
+			
+			VAR DirectionNote = IF(HigherIsBetter, "higher", "lower")
+			
+			VAR ProjectNote =
+			    IF(
+			        NOT ISBLANK(TerminationDate) && TerminationDate <= LatestSubmittedDate,
+			        "Project was terminated",
+			        IF(
+			            NOT ISBLANK(ProjectEnd) && ProjectEnd <= LatestSubmittedDate,
+			            "Project has ended",
+			            ""
+			        )
+			    )
+			
+			VAR MissingInputs =
+			    ISBLANK(MetricID) || ISBLANK(Pop) || ISBLANK(ProjectStart)
+			
+			RETURN if( LatestSubmittedDate < ProjectStart, "Project has not started yet",
+			IF(
+			    MissingInputs,
+			    "Not enough data to assess progress. " ,
+			    "Tracking cumulative " & MetricName & " for the " & PopName & " population:" & UNICHAR(10) &
+			    "OnTrack: is the cumulative " & MetricName & " monthly aim: " & FORMAT(BaselinePerMonth, "0.0") & " per month × " & IF(ProjectNote = "", (FORMAT(MonthsElapsed, "0")),12)  & " months = " & IF(ProjectNote = "", (FORMAT(BaselineTotal, "0.0")), (FORMAT(endgoal, "0.0")))  & UNICHAR(10) &
+			    "Actual Cumulative "& MetricName & ": " & FORMAT(ActualTotal, "0.0") & UNICHAR(10) &
+			    "Goal: an equal or "& DirectionNote &" actual "& MetricName &" than the target "& MetricName &"." & UNICHAR(10) &
+			    "Status: " & Outcome & 
+			    IF(ProjectNote <> "", UNICHAR(10) & ProjectNote, ""))
+			)
+			
+			```
+		displayFolder: HRIF
+		lineageTag: c3455c8f-bf49-4ce6-b46f-a5f7a2974849
+
+	measure 'Project Phase Status' = ```
+			
+			VAR CommunityID = SELECTEDVALUE(HRIF_Projects[community_id])
+			VAR PopID       = SELECTEDVALUE(HRIF_Projects[target_population])
+			VAR MetricID    = SELECTEDVALUE(HRIF_Projects[data_point])
+			VAR StartDate   = SELECTEDVALUE(HRIF_Projects[project_start_date])
+			VAR EndDate     = SELECTEDVALUE(HRIF_Projects[project_end_date])
+			VAR TermDate    = SELECTEDVALUE(HRIF_Projects[termination_date])
+			var compositekey= selectedvalue(HRIF_Projects[composite_key])
+			
+			VAR TodayDate =
+			    CALCULATE(
+			        MAX(HRIF_Communities_Data[reporting_period]),
+			        HRIF_Communities_Data[composite_key] = compositekey,
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID
+			    )
+			
+			VAR MonthsSinceStart = selectedvalue(HRIF_Projects[months_after_start])
+			VAR MissingContext =
+			    ISBLANK(TodayDate) || ISBLANK(StartDate) || ISBLANK(EndDate)
+			
+			RETURN
+			IF(
+			    MissingContext,
+			    "Status unavailable",
+			    SWITCH(
+			        TRUE(),
+			        NOT ISBLANK(TermDate) && TodayDate >= TermDate, "Project terminated",
+			        TodayDate < StartDate, "Project has not started yet",
+			        TodayDate >= StartDate && TodayDate < EndDate, 
+			            "Project ongoing – " & MonthsSinceStart & " month(s) into the project",
+			        TodayDate >= EndDate, "Project ended on " & EndDate,
+			        "Unknown phase"
+			    )
+			)
+			
+			```
+		displayFolder: HRIF
+		lineageTag: a7097974-ad0f-40ce-a8e7-239466f909c1
+
+	measure ProjectNameOrganization = ```
+			
+			var namep= selectedvalue(HRIF_Projects[project_name])
+			var org= selectedvalue(HRIF_Projects[organization])
+			
+			return 
+			if(org= "", namep, org & " - " &namep)
+			```
+		displayFolder: HRIF
+		lineageTag: b69c66b3-7e94-4518-898a-d314730099c5
+
+	measure SelectedCommunity = ```
+			SELECTEDVALUE(HRIF_Projects[Community_Name]) & 
+			
+			", " & 
+			
+			CALCULATE(
+			    SELECTEDVALUE(DimCommunity[province]),
+			    DimCommunity[name_en]=SELECTEDVALUE(HRIF_Projects[Community_Name])
+			)
+			
+			```
+		displayFolder: HRIF
+		lineageTag: 50394ca3-7b20-4136-824a-02fe0c93c717
+
+	measure 'target total' = SELECTEDVALUE(HRIF_Projects[target_total])
+		displayFolder: HRIF
+		lineageTag: 02af078a-a69b-4bdf-b625-916d4b15ccf1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'TimeLine End' = ```
+			
+			VAR Compositekey = MAX(HRIF_Projects[composite_key])
+			VAR PopID       = MAX(HRIF_Projects[target_population])
+			VAR MetricID    = MAX(HRIF_Projects[data_point])
+			
+			VAR TerminationDate = MAX(HRIF_Projects[termination_date])
+			VAR ProjectEndDate  = MAX(HRIF_Projects[project_end_date])
+			
+			-- Defensive: Missing filter context
+			VAR MissingContext = 
+			    ISBLANK(Compositekey) || ISBLANK(PopID) || ISBLANK(MetricID)
+			
+			-- Latest submission date
+			VAR LatestSubmittedDate =
+			    CALCULATE(
+			        MAX(HRIF_Communities_Data[reporting_period]),
+			        HRIF_Communities_Data[composite_key] = Compositekey,
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID
+			    )
+			
+			-- Final cutoff check
+			VAR TimelineEnd =
+			    IF(
+			        NOT ISBLANK(TerminationDate) && LatestSubmittedDate > TerminationDate,
+			        TerminationDate,
+			        IF(
+			            NOT ISBLANK(ProjectEndDate) && LatestSubmittedDate > ProjectEndDate,
+			            ProjectEndDate,
+			            LatestSubmittedDate
+			        )
+			    )
+			
+			RETURN
+			    IF(MissingContext || ISBLANK(LatestSubmittedDate), BLANK(), TimelineEnd)
+			
+			```
+		formatString: General Date
+		displayFolder: HRIF
+		lineageTag: 3fc8201e-b4b2-4f14-8c62-1dcfa56fec86
+
+	measure 'Timeline Start' = ```
+			
+			VAR SelectedOption = SELECTEDVALUE(HRIF_TimelineControl[Value])
+			Var now= Max(FormSubmissions[reporting_period])
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        SelectedOption = "12 Months Prior to Start Date", MIN(HRIF_Projects[twelve_months_prior_start]),
+			        if(MIN('HRIF_Projects'[project_start_date])=now,MIN('HRIF_Projects'[project_start_date])-5,MIN('HRIF_Projects'[project_start_date]))
+			    )
+			
+			```
+		displayFolder: HRIF
+		lineageTag: 6ea38cc0-e005-4443-8f6f-8a285d947308
+
+	measure 'Timeline Title' = ```
+			
+			VAR _Metric = selectedvalue(HRIF_Projects[Metric_Name])
+			VAR _Population = SELECTEDVALUE(HRIF_Projects[Pop_Subpop_Name])
+			RETURN
+			    if (selectedvalue(HRIF_Projects[data_point]) in { 2,3,4,5,6,7}, "Cumulative " & _Metric & " of " & _Population &" Population in " & selectedvalue(HRIF_Projects[Community_Name])
+			    , "Please select a project to see progress timeline")
+			
+			```
+		displayFolder: HRIF
+		lineageTag: 21dfb5f4-4ac8-4108-8225-c25ff14b27c0
+
+	measure 'Timeline Tooltip' = ```
+			
+			VAR MetricID         = MAX(HRIF_Projects[data_point])
+			VAR Pop              = MAX(HRIF_Projects[target_population])
+			VAR ProjectStart     = MAX(HRIF_Projects[project_start_date])
+			VAR ProjectEnd       = MAX(HRIF_Projects[project_end_date])
+			VAR TerminationDate  = MAX(HRIF_Projects[termination_date])
+			VAR MetricName       = MAX(HRIF_Projects[Metric_Name])
+			VAR PopName          = MAX(HRIF_Projects[Pop_Subpop_Name])
+			VAR compositeKey     = MAX(HRIF_Projects[composite_key])
+			VAR Baseline         = MAX(HRIF_Projects[monthly_aim])
+			VAR MonthsElapsed    = SELECTEDVALUE(HRIF_Projects[months_after_start])
+			
+			// Latest date with submitted data for this metric/population
+			VAR LatestSubmittedDate =
+			    CALCULATE(
+			        MAX(HRIF_Communities_Data[reporting_period]),
+			        HRIF_Communities_Data[composite_key] = compositeKey,
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = Pop
+			    )
+			
+			// Total values
+			VAR BaselineTotal = ROUND(
+			    CALCULATE(MAX(HRIF_Objectives[value]), HRIF_Objectives[label] = "On Track"),
+			    2)
+			VAR ActualTotal   = CALCULATE(MAX(HRIF_Objectives[value]), HRIF_Objectives[label] = "actual")
+			VAR EndGoal       = CALCULATE(MAX(HRIF_Objectives[value]), HRIF_Objectives[label] = "end goal")
+			
+			// Logic for higher/lower-is-better metrics
+			VAR HigherIsBetter = MetricID = 2
+			VAR IsOnTrack = IF(HigherIsBetter, ActualTotal >= BaselineTotal, ActualTotal <= BaselineTotal)
+			
+			VAR DirectionNote  = IF(HigherIsBetter, "higher than", "behind")
+			VAR DirectionNote2 = IF(HigherIsBetter, "behind", "higher than")
+			
+			// Status outcome
+			VAR Outcome =
+			    IF(
+			        LatestSubmittedDate < ProjectStart,
+			        "Data unavailable ❔",
+			        IF(
+			            IsOnTrack,
+			            "Actual is equal or " & DirectionNote & " On Track value, so homelessness is on track to reduction",
+			            "Actual is " & DirectionNote2 & " On Track value, so homelessness is off track to reduction"
+			        )
+			    )
+			
+			// Project phase note
+			VAR ProjectNote =
+			    IF(
+			        NOT ISBLANK(TerminationDate) && TerminationDate <= LatestSubmittedDate,
+			       IF(IsOnTrack, "Project was terminated with community achieving their aims", "Project was terminated with community not achieving their aims"),
+			            IF(
+			                NOT ISBLANK(ProjectEnd) && ProjectEnd <= LatestSubmittedDate,
+			                IF(IsOnTrack, "Project ended with community achieving their aims", "Project ended with community not achieving their aims"),
+			                
+			            BLANK()
+			        )
+			    )
+			
+			VAR MissingInputs =
+			    if (ISBLANK(MetricID) || ISBLANK(Pop) || ISBLANK(ProjectStart), 1, 0)
+			
+			RETURN
+			IF(
+			    LatestSubmittedDate < ProjectStart,
+			    "Project has not started yet",
+			    IF(
+			        MissingInputs,
+			        "Not enough data to assess progress.",
+			        IF(
+			            MissingInputs=0,
+			            if(ProjectEnd > LatestSubmittedDate,"Cumulative " & MetricName & " for the " & PopName & " population:" & UNICHAR(10) &
+			            "On Track is the cumulative " & MetricName & " monthly aim since project start: " & MonthsElapsed & " months × " & FORMAT(Baseline, "0.0") & 
+			            " = " & FORMAT(BaselineTotal, "0.0") & UNICHAR(10) &
+			            "Actual is the cumulative  "& MetricName &" since the start of the project: " & FORMAT(ActualTotal, "0.0") & UNICHAR(10) &
+			            "End Goal is the cumulative " & MetricName & " monthly aim at the end of the project: 12 × " & FORMAT(Baseline, "0.0") & 
+			            " = " & FORMAT(EndGoal, "0.0") & UNICHAR(10) &
+			            Outcome,
+			            // Ended or Terminated Project
+			            "Cumulative " & MetricName & " for the " & PopName & " population:" & UNICHAR(10) &
+			            "Actual is the cumulative  "& MetricName &" since the start of the project: " & FORMAT(ActualTotal, "0.0") & UNICHAR(10) &
+			            "End Goal is the cumulative " & MetricName & " monthly aim at the end of the project: 12 × " & FORMAT(Baseline, "0.0") & 
+			            " = " & FORMAT(EndGoal, "0.0") & UNICHAR(10) &
+			            UNICHAR(10) & ProjectNote), "not enough data to asses progress"
+			        )
+			    )
+			)
+			
+			```
+		displayFolder: HRIF
+		lineageTag: e5d621de-7e48-4add-81ab-1da6fdecda12
+
+	measure 'Aim Card Progress' = ```
+			
+			var a= max(HRIF_Projects[monthly_aim])
+			RETURN 
+			IF(
+			    [Community Selection Status] = "valid",
+			    a
+			    ,
+			    "Please make a valid selection to see details")
+			
+			```
+		displayFolder: HRIF Progress
+		lineageTag: cc4af8b5-8838-4838-b014-f2e95e24b82b
+
+	measure 'Average Card Progress' = ```
+			
+			var a= max(HRIF_Projects[avg_per_month_after_start])
+			RETURN 
+			IF(
+			    [Community Selection Status] = "valid",
+			    a
+			    ,
+			    "Please make a valid selection to see details")
+			
+			```
+		displayFolder: HRIF Progress
+		lineageTag: 69531379-8f1b-4255-9898-292cd87a4c67
+
+	measure 'Average Monthly Value Since Implementation Progress' = ```
+			
+			VAR ImplDate     = MAX(HRIF_Projects[project_start_date])
+			VAR MetricID     = MAX(HRIF_Projects[data_point])
+			VAR PopID        = MAX(HRIF_Projects[target_population])
+			VAR CommunityID  = MAX(HRIF_Projects[community_id])
+			VAR ProjectEnd   = MAX(HRIF_Projects[project_end_date])
+			
+			-- Exit early if something is not selected
+			VAR MissingContext = 
+			    ISBLANK(ImplDate) || ISBLANK(MetricID) || ISBLANK(PopID) || ISBLANK(CommunityID) 
+			var compositekey= MAX(HRIF_Projects[composite_key])
+			
+			VAR LastReported =
+			        CALCULATE(
+			        MAX(HRIF_Communities_Data[reporting_period]),
+			        HRIF_Communities_Data[composite_key] = compositekey,
+			        HRIF_Communities_Data[metric_id] = 1,
+			        HRIF_Communities_Data[target_population] = PopID
+			    )
+			
+			-- Define analysis end date
+			VAR EndDate = 
+			    IF(
+			        NOT ISBLANK(ProjectEnd) && NOT ISBLANK(LastReported),
+			        MIN(ProjectEnd, LastReported),
+			        COALESCE(ProjectEnd, LastReported)
+			    )
+			
+			-- Filter reporting periods between impl and end
+			VAR ValidPeriods =
+			    FILTER(
+			        ALL(HRIF_Communities_Data),
+			        HRIF_Communities_Data[composite_key] = compositekey &&
+			        HRIF_Communities_Data[reporting_period] >= ImplDate &&
+			        HRIF_Communities_Data[reporting_period] <= EndDate
+			    )
+			
+			-- Total count for valid months
+			VAR TotalValue =
+			    CALCULATE(
+			        SUM(HRIF_Communities_Data[aggregate_count]),
+			        ValidPeriods,
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID
+			    )
+			-- Count of reporting months
+			VAR PeriodCount =
+			    CALCULATE(
+			        DISTINCTCOUNT(HRIF_Communities_Data[reporting_period]),
+			        ValidPeriods,
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID
+			    )
+			
+			RETURN
+			IF(
+			    MissingContext,
+			    BLANK(),
+			    (IF ([Community Selection Status]<>"valid", "please make a valid selection to see details",
+			    IF(PeriodCount > 0, DIVIDE(TotalValue, PeriodCount), BLANK()))
+			))
+			
+			```
+		displayFolder: HRIF Progress
+		lineageTag: beb4346d-7287-400c-9787-79a19c6c051f
+
+	measure 'Baseline Progress' =
+			
+			var output=
+			if ( [Community Selection Status]="valid", SELECTEDVALUE(HRIF_Projects[avg_project_metric_12months]),"Please make a valid selection to see details")
+			return output
+		displayFolder: HRIF Progress
+		lineageTag: 03fa848e-f46b-4691-9a53-4d1fb176de98
+
+	measure 'Community Selection Status' = ```
+			
+			VAR SelectedCount = DISTINCTCOUNT(HRIF_Projects[community_id])
+			
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        SelectedCount = 1, "Valid",
+			        SelectedCount = 0, "Please select a community to start",
+			        SelectedCount > 1, "Multiple communities selected – please select only one"
+			    )
+			
+			```
+		displayFolder: HRIF Progress
+		lineageTag: 74f6b75e-796c-4e89-b0e0-6dd85c68e197
+
+	measure CountCommunitiesSelectedHRIF = ```
+			
+			VAR SelectedMetric = SELECTEDVALUE(DimMetric[id])
+			
+			RETURN 
+			CALCULATE(
+			    DISTINCTCOUNT(
+			        HRIF_Projects[community_id]
+			    ), 
+			    HRIF_Projects[data_point] = SelectedMetric
+			)
+			```
+		formatString: 0
+		displayFolder: HRIF Progress
+		lineageTag: 8610ddbc-270f-472f-adcb-ada74059be9a
+
+	measure 'HRIF Project Status Progress' = ```
+			
+			VAR CommunityID        = MAX(HRIF_Projects[community_id])
+			VAR MetricID           = MAX(HRIF_Projects[data_point])
+			VAR PopID              = MAX(HRIF_Projects[target_population])
+			VAR ImplDate           = MAX(HRIF_Projects[project_start_date])
+			VAR TerminationDate    = MAX(HRIF_Projects[termination_date])
+			VAR ProjectEndDate     = MAX(HRIF_Projects[project_end_date])
+			VAR BaselinePerMonth   = MAX(HRIF_Projects[avg_project_metric_12months])
+			var ProjectStatus= Max(HRIF_Projects[status])
+			VAR Compositekey = MAX(HRIF_Projects[composite_key])
+			Var pop= MAX(HRIF_Projects[Pop_Subpop_Name])
+			Var metric= MAx(HRIF_Projects[Metric_Name])
+			
+			VAR LatestDate =
+			    CALCULATE(
+			        MAX(HRIF_Communities_Data[reporting_period]),
+			        HRIF_Communities_Data[composite_key] = Compositekey,
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID
+			    )
+			
+			-- Determine valid cutoff
+			VAR CappedEndDate =
+			    IF(
+			        NOT ISBLANK(TerminationDate) && LatestDate > TerminationDate,
+			        TerminationDate,
+			        IF(
+			            NOT ISBLANK(ProjectEndDate) && LatestDate > ProjectEndDate,
+			            ProjectEndDate,
+			            LatestDate
+			        )
+			    )
+			VAR MonthsElapsed   =IF(
+			        NOT(ISBLANK(ImplDate)) && NOT(ISBLANK(LatestDate)) && LatestDate >= ImplDate,
+			        DATEDIFF(LatestDate, ImplDate, MONTH),
+			        BLANK()
+			    )
+			-- Final check: has the project ended?
+			VAR ProjectEnded =
+			    (NOT ISBLANK(TerminationDate) && LatestDate >= TerminationDate) ||
+			    (NOT ISBLANK(ProjectEndDate) && LatestDate >= ProjectEndDate)
+			
+			-- Pre-implementation phase
+			VAR PreCheck =
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(LatestDate), "❔ Data unavailable",
+			        LatestDate < ImplDate, "🕒 Project has not started yet"
+			    )
+			
+			
+			VAR BaselineTotal =calculate(max(HRIF_Objectives[value]), HRIF_Objectives[label]="On Track") 
+			VAR ActualTotal = calculate(max(HRIF_Objectives[value]), HRIF_Objectives[label]="actual") 
+			
+			VAR HigherIsBetter = MetricID = 2
+			VAR IsOnTrack = IF(HigherIsBetter, ActualTotal >= BaselineTotal,ActualTotal <= BaselineTotal)
+			
+			-- Final output
+			RETURN
+			IF(
+			    [Community Selection Status] = "valid",
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(ImplDate) || ISBLANK(BaselinePerMonth) , "❔ Data unavailable",
+			    NOT ISBLANK(PreCheck), PreCheck,
+			    ProjectEnded && IsOnTrack, "✅ Project Ended with community achieving their aims",
+			    ProjectEnded && NOT IsOnTrack, "❌ Project Ended with community not achieving their aims",
+			    NOT ProjectEnded && IsOnTrack, "📈 " &  metric &" are On Track (as of " & FORMAT(CappedEndDate, "yyyy-mm-dd") & ")",
+			    NOT ProjectEnded && NOT IsOnTrack, "⚠️ " &  metric &" are Off Track (as of " & FORMAT(CappedEndDate, "yyyy-mm-dd") & ")",
+			    "❔ Status unclear"
+			),
+			    "Please make a valid selection to see details"
+			)
+			```
+		displayFolder: HRIF Progress
+		lineageTag: d2305c0e-f33e-4265-80b3-d30e0df246e8
+
+	measure 'HRIF Tooltip' = ```
+			
+			VAR StatusText = "Status: " & SELECTEDVALUE(HRIF_Projects[status])
+			VAR MonthsText = "Months since start: " & (SELECTEDVALUE(HRIF_Projects[months_after_start]))
+			VAR PercentChange = SELECTEDVALUE(HRIF_Projects[percent_change_from_baseline])*100
+			VAR PercentChangeAims = SELECTEDVALUE(HRIF_Projects[percent_change_from_aim])*100
+			VAR ChangeText = 
+			    "Percentage Change from Baseline: " & 
+			    IF(NOT ISBLANK(PercentChange), FORMAT(PercentChange, "0") & "%", "N/A")
+			VAR ChangeText2 = 
+			    "Percentage Change from Aims: " & 
+			    IF(NOT ISBLANK(PercentChangeAims), FORMAT(PercentChangeAims, "0") & "%", "N/A")
+			VAR Community = "Community: " & SELECTEDVALUE(HRIF_Projects[Community_Name])
+			VAR Project = "Project Name: " & [ProjectNameOrganization]
+			
+			RETURN 
+			StatusText & UNICHAR(10) &
+			MonthsText & UNICHAR(10) &
+			ChangeText & UNICHAR(10) &
+			ChangeText2 & UNICHAR(10) &
+			Community & UNICHAR(10) & 
+			Project & if(SELECTEDVALUE(HRIF_Projects[months_after_start]) >=12, " -❗Project Ended❗")
+			```
+		displayFolder: HRIF Progress
+		lineageTag: f1a1f7c1-1305-42f7-9528-27850dba29d5
+
+	measure IsSingleCommunitySelected =
+			
+			VAR CountSelected = DISTINCTCOUNT(HRIF_Projects[community_id])
+			RETURN CountSelected = 1
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		displayFolder: HRIF Progress
+		lineageTag: 24594fac-5de4-420c-8f41-883707f7326b
+
+	measure Max-x-axis = MAx(HRIF_Projects[months_after_start])+2
+		formatString: 0
+		displayFolder: HRIF Progress
+		lineageTag: 0c408b3a-c0f6-4aec-a618-2f4eb990f95b
+
+	measure 'Metric Timeline Title' = ```
+			
+			VAR _Metric = SELECTEDVALUE(HRIF_Projects[Metric_Name])
+			VAR _Population = SELECTEDVALUE(HRIF_Projects[Pop_Subpop_Name])
+			RETURN
+			    _Metric & " of " & _Population &" Population for HRIF"
+			
+			```
+		displayFolder: HRIF Progress
+		lineageTag: a71a3055-1048-404b-84b0-b1eb2a2aab85
+
+	measure 'months since start' = ```
+			
+			    SELECTEDVALUE(HRIF_Projects[months_after_start])
+			
+			```
+		formatString: 0
+		displayFolder: HRIF Progress
+		lineageTag: d49105ce-2360-4522-a349-6fa493d15636
+
+	measure 'Selected Metric Direction Note' = ```
+			
+			VAR MetricID = MAX(HRIF_Projects[data_point])
+			
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    MetricID = 2, "For Move-ins, a higher % change from the baseline indicates improvement.",
+			    "For " & MAx(HRIF_Projects[Metric_Name]) & ", a lower % change from the baseline indicates improvement."
+			)
+			
+			```
+		displayFolder: HRIF Progress
+		lineageTag: 6c56c27d-9330-4767-ac42-8f64c9a41e98
+
+	measure 'Selected Project Summary' = ```
+			
+			VAR CommName =  SELECTEDVALUE(HRIF_Projects[Community_Name])
+			       
+			VAR ProjectName = [ProjectNameOrganization]
+			
+			VAR MetricName = SELECTEDVALUE(HRIF_Projects[Metric_Name])
+			       
+			VAR PopName =
+			    SELECTEDVALUE(HRIF_Projects[Pop_Subpop_Name])
+			
+			RETURN if ([Community Selection Status] ="valid",(
+			"📍 Community: " & CommName  & UNICHAR(10) & 
+			"📘 Project Name: " &ProjectName & UNICHAR(10) &
+			"🎯 Targeted Data Point: " & MetricName & UNICHAR(10) &
+			" 👥 Targeted Population: " & PopName), "please select a valid community project to see details 🎯")
+			
+			```
+		displayFolder: HRIF Progress
+		lineageTag: 22f5ed82-0265-48d8-aa2a-8fc291590839
+
+	measure '12M Average Data' = ```
+			
+			VAR SelectedMetric      = SELECTEDVALUE(DimMetric[id])
+			VAR SelectedPopulation  = SELECTEDVALUE(DimPopulation[id])
+			
+			VAR QualityLatestDate =
+			    CALCULATE (
+			        MAX ( FormSubmissions[reporting_period] ),
+			        FactSubmissionValues[metric_id] = SelectedMetric,
+			        FactSubmissionValues[population_id] = SelectedPopulation,
+			        FactSubmissionValues[is_quality_data] = "yes"
+			    )
+			
+			VAR QualityMonthsUsed =
+			    IF (
+			        NOT ISBLANK ( QualityLatestDate ),
+			        CALCULATE (
+			            DISTINCTCOUNT ( FormSubmissions[reporting_period] ),
+			            FactSubmissionValues[metric_id] = SelectedMetric,
+			            FactSubmissionValues[population_id] = SelectedPopulation,
+			            FactSubmissionValues[is_quality_data] = "yes",
+			            FormSubmissions[reporting_period] > EDATE ( QualityLatestDate, -12 ),
+			            FormSubmissions[reporting_period] <= QualityLatestDate
+			        ),
+			        0
+			    )
+			
+			VAR QualityTotalSum =
+			    IF (
+			        QualityMonthsUsed > 0,
+			        CALCULATE (
+			            SUM ( FactSubmissionValues[aggregate_count] ),
+			            FactSubmissionValues[metric_id] = SelectedMetric,
+			            FactSubmissionValues[population_id] = SelectedPopulation,
+			            FactSubmissionValues[is_quality_data] = "yes",
+			            FormSubmissions[reporting_period] > EDATE ( QualityLatestDate, -12 ),
+			            FormSubmissions[reporting_period] <= QualityLatestDate
+			        )
+			    )
+			
+			/* ---- Non-quality fallback ---------------------------------------------- */
+			VAR NonQLatestDate =
+			    CALCULATE (
+			        MAX ( FormSubmissions[reporting_period] ),
+			        FactSubmissionValues[metric_id] = SelectedMetric,
+			        FactSubmissionValues[population_id] = SelectedPopulation,
+			        NOT ( FactSubmissionValues[is_quality_data] = "yes" )
+			    )
+			
+			VAR NonQMonthsUsed =
+			    IF (
+			        NOT ISBLANK ( NonQLatestDate ),
+			        CALCULATE (
+			            DISTINCTCOUNT ( FormSubmissions[reporting_period] ),
+			            FactSubmissionValues[metric_id] = SelectedMetric,
+			            FactSubmissionValues[population_id] = SelectedPopulation,
+			            NOT ( FactSubmissionValues[is_quality_data] = "yes" ),
+			            FormSubmissions[reporting_period] > EDATE ( NonQLatestDate, -12 ),
+			            FormSubmissions[reporting_period] <= NonQLatestDate
+			        ),
+			        0
+			    )
+			
+			VAR NonQTotalSum =
+			    IF (
+			        NonQMonthsUsed > 0,
+			        CALCULATE (
+			            SUM ( FactSubmissionValues[aggregate_count] ),
+			            FactSubmissionValues[metric_id] = SelectedMetric,
+			            FactSubmissionValues[population_id] = SelectedPopulation,
+			            NOT ( FactSubmissionValues[is_quality_data] = "yes" ),
+			            FormSubmissions[reporting_period] > EDATE ( NonQLatestDate, -12 ),
+			            FormSubmissions[reporting_period] <= NonQLatestDate
+			        )
+			    )
+			
+			/* ---- Result: prefer quality; else non-quality; else 0 ------------------- */
+			RETURN
+			IF (
+			    QualityMonthsUsed > 0,
+			    DIVIDE ( QualityTotalSum, QualityMonthsUsed, 0 ),
+			    DIVIDE ( NonQTotalSum, NonQMonthsUsed, 0 )
+			)
+			
+			```
+		formatString: 0.0
+		displayFolder: HRIF Tool
+		lineageTag: c5d199db-a186-4156-8da2-c68876400027
+
+	measure 'Aim Statement2' = ```
+			
+			VAR percentchange = if( [12M Average Data]<>0 ,FORMAT(
+			    ABS(([ProjectedActiveWithProject] - [ProjectedActiveWithoutProject]) / [ProjectedActiveWithoutProject]),
+			    "0.0%"
+			),"")
+			VAR check = if([12M Average Data]<>0, IF([ProjectedActiveWithProject%]= "" || [12M Average Data]=0 , 2,IF(VALUE(SUBSTITUTE([ProjectedActiveWithProject%], "%", "")) < 0, 1, 0)),"")
+			VAR Direction = if ( [12M Average Data]<>0, IF(
+			    SELECTEDVALUE(DimMetric[id]) IN {2, 3},
+			    "increasing",
+			    "reducing"
+			),"")
+			
+			RETURN if([12M Average Data]<>0,
+			"Aim Statement :" & UNICHAR(10) & UNICHAR(10) &
+			IF(check=2, "Not valid" ,IF(
+			    check = 1,
+			    SELECTEDVALUE(DimCommunity[name_en]) & " will reduce " &
+			    SELECTEDVALUE(DimPopulation[composite_name_en]) & " homelessness by " &
+			    FORMAT(ABS(VALUE(SUBSTITUTE([ProjectedActiveWithProject%], "%", "")) / 100), "0.0%") &
+			    " by " & Direction & " " & SELECTEDVALUE(DimMetric[name_en]) & " by " &
+			    [overallReduction] & " by project end date. To achieve improvement in the data point, the average target monthly " &SELECTEDVALUE(DimPopulation[composite_name_en]) & " " &
+			    SELECTEDVALUE(DimMetric[name_en]) & " is " & [MonthlyAim] & ".",
+			    
+			    SELECTEDVALUE(DimCommunity[name_en]) & " will decrease projected " &
+			    SELECTEDVALUE(DimPopulation[composite_name_en]) & " homelessness by " &
+			    percentchange & " by " & Direction & " " &
+			    SELECTEDVALUE(DimPopulation[composite_name_en]) & " " &
+			    SELECTEDVALUE(DimMetric[name_en]) & " by " & [overallReduction] &
+			    " by project end date. To achieve improvement in the data point, the average target monthly " &SELECTEDVALUE(DimPopulation[composite_name_en]) & " " & SELECTEDVALUE(DimMetric[name_en]) & " is " & [MonthlyAim] & "."
+			) ),"Not valid")
+			```
+		displayFolder: HRIF Tool
+		lineageTag: 70ed95e6-d285-4687-9b58-3f63f8111656
+
+	measure GetLatestActiveHomelessHRIF = ```
+			
+			VAR LatestSubmission =
+			    CALCULATE (
+			        MAX ( FormSubmissions[reporting_period] )
+			    )
+			
+			RETURN
+			    CALCULATE (
+			        SUM ( FactSubmissionValues[aggregate_count] ),
+			        FILTER (
+			            ALL ( DimMetric ), 
+			            DimMetric[name_en] = "Active Homeless"
+			        ),
+			        FormSubmissions[reporting_period] = LatestSubmission
+			    )
+			
+			```
+		formatString: 0
+		displayFolder: HRIF Tool
+		lineageTag: 104d5c4f-a04d-4f9e-847d-4378f9f0d81e
+
+	measure 'Latest Submitted Date' =
+			
+			CALCULATE(
+			    MAX(FormSubmissions[reporting_period])
+			)
+		formatString: Short Date
+		displayFolder: HRIF Tool
+		lineageTag: ae1b745e-50c8-468b-8cdc-539c2d677216
+
+	measure 'Monthly Reduction' =
+			VAR SelectedPercentage = HRIFTool[Parameter]*100
+			VAR LatestReportedFigure = [12M Average Data]
+			return if (LatestReportedFigure <> 0, ABS([12M Average Data]-[MonthlyAim]), "--")
+		formatString: 0.0
+		displayFolder: HRIF Tool
+		lineageTag: fb24de34-5d59-4f68-8c45-784fb3932cb1
+
+	measure MonthlyAim = ```
+			VAR SelectedPercentage = HRIFTool[Parameter]*100
+			
+			VAR LatestReportedFigure = if( [12M Average Data],[12M Average Data],0)
+			
+			VAR HypotheticalChangeValue = ROUND(ABS(SelectedPercentage / 100 * LatestReportedFigure), 1)
+			
+			VAR TargetValueRaw =
+			    IF(
+			        SELECTEDVALUE(DimMetric[name_en]) = "Move-ins" || SELECTEDVALUE(DimMetric[name_en]) = "Moved to Inactive",
+			      LatestReportedFigure + HypotheticalChangeValue, 
+			        if((LatestReportedFigure - HypotheticalChangeValue)> 0 ,LatestReportedFigure - HypotheticalChangeValue,0)
+			        )
+			return if (LatestReportedFigure <> 0, Format(TargetValueRaw, "0.0"), "--")
+			```
+		displayFolder: HRIF Tool
+		lineageTag: 0caebd2a-16ee-4a02-8ac7-cb0c14544795
+
+	measure 'Net Change (Avg Outflow - Avg Inflow, Ignore Metric Slicer)' = ```
+			
+			VAR CurrentDate =
+			    MAX ( FormSubmissions[reporting_period] )
+			
+			VAR StartDate =
+			    EDATE ( CurrentDate, -11 )  -- last 12 months
+			
+			-- count quality months
+			VAR QualityMonthsCount =
+			    CALCULATE (
+			        DISTINCTCOUNT ( FormSubmissions[reporting_period] ),
+			        FactSubmissionValues[is_quality_data] = "yes",
+			        FormSubmissions[reporting_period] >= StartDate,
+			        FormSubmissions[reporting_period] <= CurrentDate
+			    )
+			
+			VAR ActualMonthsCount =
+			    IF ( QualityMonthsCount > 0, QualityMonthsCount, 1 )
+			
+			-- earliest date in the window
+			VAR ActualStartDate =
+			    CALCULATE (
+			        MIN ( FormSubmissions[reporting_period] ),
+			        FILTER (
+			            ALL ( FormSubmissions ),
+			            FormSubmissions[reporting_period] >= StartDate
+			                && FormSubmissions[reporting_period] <= CurrentDate
+			        )
+			    )
+			
+			-- total inflow ignoring slicer on metric
+			VAR TotalInflow =
+			    CALCULATE (
+			        SUM ( FactSubmissionValues[aggregate_count] ),
+			        FactSubmissionValues[is_quality_data] = "yes",
+			        DimMetric[category] = "Inflow",
+			        FormSubmissions[reporting_period] >= ActualStartDate,
+			        FormSubmissions[reporting_period] <= CurrentDate,
+			        REMOVEFILTERS ( DimMetric )   -- 👈 ignores metric slicer
+			    )
+			
+			-- total outflow ignoring slicer on metric
+			VAR TotalOutflow =
+			    CALCULATE (
+			        SUM ( FactSubmissionValues[aggregate_count] ),
+			        FactSubmissionValues[is_quality_data] = "yes",
+			        DimMetric[category] = "Outflow",
+			        FormSubmissions[reporting_period] >= ActualStartDate,
+			        FormSubmissions[reporting_period] <= CurrentDate,
+			        REMOVEFILTERS ( DimMetric )   -- 👈 ignores metric slicer
+			    )
+			
+			VAR AvgInflow =
+			    DIVIDE ( TotalInflow, ActualMonthsCount, 0 )
+			
+			VAR AvgOutflow =
+			    DIVIDE ( TotalOutflow, ActualMonthsCount, 0 )
+			
+			RETURN
+			    Avginflow - Avgoutflow
+			
+			```
+		displayFolder: HRIF Tool
+		lineageTag: 6127e1e1-1532-40d1-92f6-b24745104829
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure overallReduction =
+			
+			if ([12M Average Data] <> 0, round([Monthly Reduction]*selectedvalue(SelectedNbofMonths[Value]),0)
+			--,[ProjectedActiveWithoutProject]))
+			, "--")
+		formatString: 0
+		displayFolder: HRIF Tool
+		lineageTag: da80901b-64b6-4c86-9f85-95c2b23f3331
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure PercentageChangeAnalysisText2 = ```
+			
+			VAR SelectedPercentage = HRIFTool[Parameter]*100
+			VAR LatestReportedFigure = if([12M Average Data]<>0,[12M Average Data],"")
+			VAR HypotheticalChangeValue =if([12M Average Data]<>0,(ABS(SelectedPercentage / 100 * LatestReportedFigure)),"")
+			VAR TargetValueRaw =if([12M Average Data]<>0,
+			    IF(
+			        SELECTEDVALUE(DimMetric[name_en]) = "Move-ins" || SELECTEDVALUE(DimMetric[name_en]) = "Moved to Inactive",
+			        LatestReportedFigure + HypotheticalChangeValue,
+			        LatestReportedFigure - HypotheticalChangeValue
+			    ),"")
+			VAR TargetValue = if([12M Average Data]<>0,FORMAT(TargetValueRaw, "0.0"),"")
+			VAR Reduction = if([12M Average Data]<>0, HypotheticalChangeValue * SELECTEDVALUE(SelectedNbofMonths[Value]),"")
+			RETURN if([12M Average Data] <>0,
+			"To achieve a " & Format(SelectedPercentage, "0.0") & "%  "& if(SELECTEDVALUE(DimMetric[id])=2, "increase","reduction") &" to the """ & 
+			SELECTEDVALUE(DimMetric[name_en]) & """ metric for the """ & SELECTEDVALUE(DimPopulation[composite_name_en]) & """ demographic by the end of the project, the """ & 
+			SELECTEDVALUE(DimMetric[name_en]) & """ must be around " & TargetValue & " on average each month to reach an overall reduction of " & ROUND(Reduction,0) & ".", "Not valid")
+			
+			
+			```
+		displayFolder: HRIF Tool
+		lineageTag: 19b533f3-dc84-47b2-a8af-458f3f6dc3f7
+
+	measure ProjectedActiveWithoutProject = if([12M Average Data] <> 0,if(([GetLatestActiveHomelessHRIF]+([Net Change (Avg Outflow - Avg Inflow, Ignore Metric Slicer)]*SELECTEDVALUE(SelectedNbofMonths[Value])))>0,[GetLatestActiveHomelessHRIF]+([Net Change (Avg Outflow - Avg Inflow, Ignore Metric Slicer)]*SELECTEDVALUE(SelectedNbofMonths[Value])),0),"--")
+		formatString: 0
+		displayFolder: HRIF Tool
+		lineageTag: 41c2b4f9-8f96-4b60-be98-522942791124
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure ProjectedActiveWithoutProject% = ```
+			
+			VAR Base = if([GetLatestActiveHomelessHRIF],[GetLatestActiveHomelessHRIF])
+			VAR Change = if([Net Change (Avg Outflow - Avg Inflow, Ignore Metric Slicer)] * SELECTEDVALUE(SelectedNbofMonths[Value]),[Net Change (Avg Outflow - Avg Inflow, Ignore Metric Slicer)] * SELECTEDVALUE(SelectedNbofMonths[Value]))
+			VAR Projected = if(base,Base + Change)
+			VAR PercentChange = if(base,DIVIDE(Projected - Base, Base))
+			
+			RETURN if(Base,
+			IF(
+			    PercentChange > 0,
+			    "+" & FORMAT(PercentChange, "0.0%"),
+			    FORMAT(PercentChange, "0.0%")), "--"
+			)
+			
+			```
+		displayFolder: HRIF Tool
+		lineageTag: bb719213-9f71-442b-b412-750c8804b760
+
+	measure ProjectedActiveWithProject = ```
+			if([12M Average Data] <> 0, if(( [GetLatestActiveHomelessHRIF]+([Net Change (Avg Outflow - Avg Inflow, Ignore Metric Slicer)]*SELECTEDVALUE(SelectedNbofMonths[Value]))-[overallReduction])>0, [GetLatestActiveHomelessHRIF]+([Net Change (Avg Outflow - Avg Inflow, Ignore Metric Slicer)]*SELECTEDVALUE(SelectedNbofMonths[Value]))-[overallReduction],0),"--")
+			
+			```
+		formatString: 0
+		displayFolder: HRIF Tool
+		lineageTag: 826e48f3-6c4f-4b11-b10c-5150d60d9a7a
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure ProjectedActiveWithProject% = ```
+			
+			VAR Base = if([12M Average Data]<>0,[GetLatestActiveHomelessHRIF],"")
+			VAR Change = if([12M Average Data]<>0,  [Net Change (Avg Outflow - Avg Inflow, Ignore Metric Slicer)] * SELECTEDVALUE(SelectedNbofMonths[Value])
+			    - [overallReduction],"")
+			VAR Projected = if([12M Average Data]<>0,Base + Change,"")
+			VAR PercentChange = if ([12M Average Data]<>0,DIVIDE(Projected - Base, Base),"")
+			
+			RETURN if([12M Average Data]<>0,
+			IF(
+			    PercentChange > 0,
+			    "+" & FORMAT(PercentChange, "0.0%"),
+			    FORMAT(PercentChange, "0.0%")
+			),"--")
+			
+			```
+		displayFolder: HRIF Tool
+		lineageTag: d0638c45-dfe6-459e-bc77-e8b9a3659ab2
+
+	measure '12M Data Source Label' = ```
+			
+			VAR SelectedMetric      = SELECTEDVALUE(DimMetric[id])
+			VAR SelectedPopulation  = SELECTEDVALUE(DimPopulation[id])
+			
+			VAR QualityLatestDate =
+			    CALCULATE (
+			        MAX ( FormSubmissions[reporting_period] ),
+			        FactSubmissionValues[metric_id] = SelectedMetric,
+			        FactSubmissionValues[population_id] = SelectedPopulation,
+			        FactSubmissionValues[is_quality_data] = "yes"
+			    )
+			
+			VAR QualityMonthsUsed =
+			    IF (
+			        NOT ISBLANK ( QualityLatestDate ),
+			        CALCULATE (
+			            DISTINCTCOUNT ( FormSubmissions[reporting_period] ),
+			            FactSubmissionValues[metric_id] = SelectedMetric,
+			            FactSubmissionValues[population_id] = SelectedPopulation,
+			            FactSubmissionValues[is_quality_data] = "yes",
+			            FormSubmissions[reporting_period] > EDATE ( QualityLatestDate, -12 ),
+			            FormSubmissions[reporting_period] <= QualityLatestDate
+			        ),
+			        0
+			    )
+			
+			VAR NonQLatestDate =
+			    CALCULATE (
+			        MAX ( FormSubmissions[reporting_period] ),
+			        FactSubmissionValues[metric_id] = SelectedMetric,
+			        FactSubmissionValues[population_id] = SelectedPopulation,
+			        NOT ( FactSubmissionValues[is_quality_data] = "yes" )
+			    )
+			
+			VAR NonQMonthsUsed =
+			    IF (
+			        NOT ISBLANK ( NonQLatestDate ),
+			        CALCULATE (
+			            DISTINCTCOUNT ( FormSubmissions[reporting_period] ),
+			            FactSubmissionValues[metric_id] = SelectedMetric,
+			            FactSubmissionValues[population_id] = SelectedPopulation,
+			            NOT ( FactSubmissionValues[is_quality_data] = "yes" ),
+			            FormSubmissions[reporting_period] > EDATE ( NonQLatestDate, -12 ),
+			            FormSubmissions[reporting_period] <= NonQLatestDate
+			        ),
+			        0
+			    )
+			
+			RETURN
+			IF (
+			    QualityMonthsUsed > 0,
+			    "Using Quality Data (" & QualityMonthsUsed & " months)",
+			    IF (
+			        NonQMonthsUsed > 0,
+			        "Using Non-quality Data (" & NonQMonthsUsed & " months)",
+			        "No data"
+			    )
+			)
+			
+			```
+		displayFolder: HRIF Tool
+		lineageTag: 64994dc2-63bd-4c99-af82-72d49e442bc3
+
+	measure 'Project Start Date' = ```
+			
+			VAR d =
+			    CALCULATE (
+			        MIN ( HRIF_Projects[project_start_date] ),
+			        REMOVEFILTERS ( HRIF_Projects[project_start_date] )
+			    )
+			RETURN
+			    DATE ( YEAR ( d ), MONTH ( d ), 1 )
+			
+			```
+		formatString: mmmm\, yyyy
+		displayFolder: HRIF Progress
+		lineageTag: de9a0839-9681-4738-90b7-1d4531e0216b
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	measure 'Project End Date' = ```
+			VAR d =
+			    CALCULATE(
+			        MIN ( HRIF_Projects[project_end_date] ),
+			        REMOVEFILTERS ( HRIF_Projects[project_end_date])
+			    )
+			RETURN
+			    DATE ( YEAR ( d ), MONTH ( d ), 1 )
+			
+			```
+		formatString: mmmm\, yyyy
+		displayFolder: HRIF Progress
+		lineageTag: ffab328b-d119-4a07-99b6-fb050f12fa7d
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	measure 'HRIF Latest Aggregate' = ```
+			
+			VAR _CompositeKey =
+			    MAX ( HRIF_Projects[composite_key] )
+			VAR _MetricId =
+			    SELECTEDVALUE ( HRIF_Projects[data_point] )
+			VAR _PopId =
+			    SELECTEDVALUE ( HRIF_Projects[target_population] )
+			
+			-- Latest QUALITY month
+			VAR _LatestQ =
+			    CALCULATE (
+			        MAX ( HRIF_Communities_Data[reporting_period] ),
+			        HRIF_Communities_Data[composite_key] = _CompositeKey,
+			        HRIF_Communities_Data[metric_id] = _MetricId,
+			        HRIF_Communities_Data[target_population] = _PopId
+			    )
+			
+			-- If no quality month, use latest regardless of quality
+			VAR _LatestAny =
+			    IF (
+			        NOT ISBLANK ( _LatestQ ),
+			        _LatestQ,
+			        CALCULATE (
+			            MAX ( HRIF_Communities_Data[reporting_period] ),
+			            HRIF_Communities_Data[composite_key] = _CompositeKey,
+			            HRIF_Communities_Data[metric_id] = _MetricId,
+			            HRIF_Communities_Data[target_population] = _PopId
+			        )
+			    )
+			
+			RETURN
+			IF (
+			    ISBLANK ( _LatestAny ),
+			    BLANK (),
+			    CALCULATE (
+			        SUM ( HRIF_Communities_Data[aggregate_count] ),
+			        HRIF_Communities_Data[composite_key] = _CompositeKey,
+			        HRIF_Communities_Data[metric_id] = _MetricId,
+			        HRIF_Communities_Data[target_population] = _PopId,
+			        HRIF_Communities_Data[reporting_period] = _LatestAny
+			    ) & " (" & if(ISBLANK ( _LatestQ), "—", FORMAT ( _LatestQ, "MMM, yyyy" )) &")"
+			)
+			
+			```
+		displayFolder: HRIF
+		lineageTag: 3d7bd784-b839-4ddd-a95b-32584c739031
+
+	measure 'HRIF Projects – Status Summary (On/Off/Improve/Ended)' = ```
+			
+			VAR Projects =
+			    ADDCOLUMNS (
+			        ALLSELECTED ( HRIF_Projects ),
+			        // Prefer the column; fall back to the measure only if the column is blank
+			        "StatusText", COALESCE ( HRIF_Projects[status], CALCULATE ( [HRIF Project Status] ) ),
+			        "StartDate", HRIF_Projects[project_start_date],
+			        "EndActual", COALESCE ( HRIF_Projects[termination_date], HRIF_Projects[project_end_date] ),
+			        "LatestDate",
+			            CALCULATE (
+			                MAX ( HRIF_Communities_Data[reporting_period] ),
+			                FILTER (
+			                    ALL ( HRIF_Communities_Data ),
+			                    HRIF_Communities_Data[composite_key] = HRIF_Projects[composite_key]
+			                )
+			            )
+			    )
+			
+			-- Only projects that have actually started by their latest submitted month
+			VAR StartedProjects =
+			    FILTER (
+			        Projects,
+			        NOT ISBLANK ( [StartDate] )
+			            && NOT ISBLANK ( [LatestDate] )
+			            && [StartDate] <= [LatestDate]
+			    )
+			
+			-- Ended = started AND end date exists AND end < latest submitted month
+			VAR EndedProjects =
+			    FILTER ( StartedProjects, NOT ISBLANK ( [EndActual] ) && [EndActual] < [LatestDate] )
+			
+			-- Active = started AND (no end date OR end >= latest submitted month)
+			VAR ActiveProjects =
+			    FILTER ( StartedProjects, ISBLANK ( [EndActual] ) || [EndActual] >= [LatestDate] )
+			
+			-- Counts among Active projects (by StatusText from the column)
+			VAR OnTrackCount       = COUNTROWS ( FILTER ( ActiveProjects, CONTAINSSTRING ( [StatusText], "On Track" ) ) )
+			VAR ImproveFromBaseCnt = COUNTROWS ( FILTER ( ActiveProjects, CONTAINSSTRING ( [StatusText], "Improvement from Baseline" ) ) )
+			VAR OffTrackCount      = COUNTROWS ( FILTER ( ActiveProjects, CONTAINSSTRING ( [StatusText], "Off Track" ) ) )
+			
+			VAR ActiveCount = COUNTROWS ( ActiveProjects )
+			VAR EndedCount  = COUNTROWS ( EndedProjects )
+			
+			RETURN
+			    "Active projects: " & FORMAT ( ActiveCount, "#,0" ) & UNICHAR ( 10 ) &
+			    " • ✅ On Track: " & FORMAT ( OnTrackCount, "#,0" ) & UNICHAR ( 10 ) &
+			    " • 🟡 Improvement from Baseline: " & FORMAT ( ImproveFromBaseCnt, "#,0" ) & UNICHAR ( 10 ) &
+			    " • ❌ Off Track: " & FORMAT ( OffTrackCount, "#,0" ) & UNICHAR ( 10 ) &
+			    " • ⏹ Ended: " & FORMAT ( EndedCount, "#,0" )
+			
+			```
+		displayFolder: HRIF Progress
+		lineageTag: 98f49339-ed90-440e-871f-7fe0db44f538
+
+	measure 'Has One Project Selected' = ```
+			
+			IF ( HASONEVALUE ( HRIF_Projects[Community_Name] ), 1, 0 )
+			
+			```
+		formatString: 0
+		displayFolder: HRIF Progress
+		lineageTag: bbae40df-1e0c-4dec-95f4-a0125b26f79e
+
+	measure 'Show Community (All vs HRIF)' = ```
+			
+			VAR SelectedView = SELECTEDVALUE ( 'Community View'[View], "All" )
+			VAR ThisCommunityId = SELECTEDVALUE ( DimCommunity[id] )
+			
+			VAR IsInHRIF =
+			    CALCULATE (
+			        COUNTROWS ( HRIF_Communities_Data ),
+			        KEEPFILTERS ( TREATAS ( { ThisCommunityId }, HRIF_Communities_Data[community_id] ) )
+			    ) > 0
+			RETURN
+			SWITCH (
+			    SelectedView,
+			    "All", 1,
+			    "HRIF only", IF ( IsInHRIF, 1, 0 ),
+			    1
+			)
+			
+			```
+		formatString: 0
+		displayFolder: HRIF
+		lineageTag: 8b4d5cae-8eed-4b31-8553-e32500d79911
+
+	measure MetricCardTitle = SELECTEDVALUE(SelectedAnalysisAttribute1[SelectedKPIAlias])
+		displayFolder: Homeless+Chronic
+		lineageTag: 02a435cb-2c74-45bf-8b54-55e21fb33c74
+
+	measure DummyMeasure = ""
+		displayFolder: HRIF
+		lineageTag: 8fde703c-1465-43d1-9ef3-08b70a276b4f
+
+	measure 'Selected KPI (Sum Only)' = ```
+			
+			VAR _label =
+			    COALESCE(
+			        SELECTEDVALUE(SelectedAnalysisAttribute1[SelectedKPIAlias]),
+			        "Total Inflow"     )
+			RETURN
+			SWITCH (
+			    TRUE(),
+			    _label = "Total Inflow",              [SumInflow],
+			    _label = "Total Outflow",             [SumOutflow],
+			    _label = "Newly Identified",          [SumNewlyIdentified],
+			    _label = "Aged In",                   [SumAgedIn],
+			    _label = "Returned from Housing",     [SumReturnedFromHousing],
+			    _label = "Returned from Inactive",    [SumReturnedFromInactive],
+			    _label = "Moved to Housing",          [SumMovedToHousing],
+			    _label = "Latest Rpt. Active Homeless",  [CalculateLatestReportedActiveHomelessness],
+			    BLANK()  )
+			
+			```
+		formatString: #,0
+		displayFolder: Homeless+Chronic
+		lineageTag: 3d4dfc85-e4bc-4348-ae60-c995d54eb9b3
+
+	measure 'Preferred KPI (Dynamic)' = ```
+			
+			VAR _label =
+			    COALESCE(
+			        SELECTEDVALUE(SelectedAnalysisAttribute1[SelectedKPIAlias]),
+			        "Total Inflow"
+			    )
+			RETURN
+			IF(
+			    _label = "Latest Rpt. Active Homeless",
+			    VAR _byCommunity = SUMMARIZE(ALLSELECTED(DimCommunity), DimCommunity[id])
+			    RETURN
+			        SUMX(
+			            _byCommunity,
+			            VAR _latestRP =
+			                CALCULATE( MAX(FormSubmissions[reporting_period]) )
+			            VAR _h =
+			                CALCULATE(
+			                    [Selected KPI (Sum Only)],
+			                   -- REMOVEFILTERS(DimPopulation),
+			                    DimPopulation[population_en] = "Homeless",
+			                    TREATAS( ROW("rp", _latestRP), FormSubmissions[reporting_period] )
+			                )
+			            VAR _c =
+			                CALCULATE(
+			                    [Selected KPI (Sum Only)],
+			                   --REMOVEFILTERS(DimPopulation),
+			                    DimPopulation[population_en] = "Chronic",
+			                    TREATAS( ROW("rp", _latestRP), FormSubmissions[reporting_period] )
+			                )
+			            RETURN
+			                IF( ISBLANK(_h) && ISBLANK(_c), BLANK(),
+			                    IF( ISBLANK(_h), _c,
+			                        IF( ISBLANK(_c), _h, MAX(_h, _c) )
+			                    )
+			                )
+			        ),
+			    VAR _byMonthCommunity =
+			        SUMMARIZECOLUMNS(
+			            DimCommunity[id],
+			            FormSubmissions[reporting_period],
+			            "HVal",
+			                CALCULATE(
+			                    [Selected KPI (Sum Only)],
+			                    KEEPFILTERS(DimPopulation),
+			                    DimPopulation[population_en] = "Homeless"
+			                ),
+			            "CVal",
+			                CALCULATE(
+			                    [Selected KPI (Sum Only)],
+			                    KEEPFILTERS(DimPopulation),
+			                    DimPopulation[population_en] = "Chronic"
+			                )
+			        )
+			    RETURN
+			        SUMX(
+			            _byMonthCommunity,
+			            VAR h = COALESCE([HVal], 0)
+			            VAR c = COALESCE([CVal], 0)
+			            RETURN IF(h >= c, h, c)
+			        )
+			)
+			
+			```
+		formatString: #,0
+		displayFolder: Homeless+Chronic
+		lineageTag: 3db8563a-ecaf-490c-bb9e-c85b3c3a76a0
+
+	measure 'Homeless+Chronic tooltip' = ```
+			"This card shows the total value of the "&SELECTEDVALUE(SelectedAnalysisAttribute1[SelectedKPIAlias]) &" calculated using the higher value between Homeless and Chronic populations." 
+			```
+		displayFolder: Homeless+Chronic
+		lineageTag: 701df685-8efe-4de1-8228-f0e768b8ae53
+
+	measure 'Active Homelessness Status' = ```
+			
+			VAR ImplDate     = MAX(HRIF_Projects[project_start_date])
+			VAR StartDate    = MAX(HRIF_Projects[project_start_date])
+			VAR EndDate      = MAX(HRIF_Projects[project_end_date])
+			VAR CommID       = MAX(HRIF_Projects[community_id])
+			VAR PopID        = MAX(HRIF_Projects[target_population])
+			VAR MetricID     = 1
+			VAR compositekey = MAX('HRIF_ActiveHomelessProjection'[composite_key])
+			
+			VAR Incomplete =
+			    ISBLANK(CommID) || ISBLANK(PopID) || ISBLANK(StartDate) || ISBLANK(EndDate) || ISBLANK(ImplDate)
+			
+			-- Latest reported month up to EndDate
+			VAR LatestMonth =
+			    CALCULATE(
+			        MAX(HRIF_Communities_Data[reporting_period]),
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID,
+			        HRIF_Communities_Data[composite_key] = compositekey,
+			        HRIF_Communities_Data[reporting_period] <= EndDate
+			    )
+			
+			-- Actual at LatestMonth
+			VAR Actual =
+			    CALCULATE(
+			        SUM(HRIF_Communities_Data[aggregate_count]),
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID,
+			        HRIF_Communities_Data[composite_key] = compositekey,
+			        HRIF_Communities_Data[reporting_period] = LatestMonth
+			    )
+			
+			-- Projections at LatestMonth
+			VAR ProjWithoutHRIF =
+			    CALCULATE(
+			        SELECTEDVALUE('HRIF_ActiveHomelessProjection'[projected_value]),         -- WITHOUT HRIF
+			        'HRIF_ActiveHomelessProjection'[composite_key] = compositekey,
+			        'HRIF_ActiveHomelessProjection'[reporting_period] = LatestMonth
+			    )
+			
+			VAR ProjWithHRIF  =
+			    CALCULATE(
+			        SELECTEDVALUE('HRIF_ActiveHomelessProjection'[expected_value_with_goal]), -- WITH HRIF
+			        'HRIF_ActiveHomelessProjection'[composite_key] = compositekey,
+			        'HRIF_ActiveHomelessProjection'[reporting_period] = LatestMonth
+			    )
+			
+			-- Start month + start actual
+			VAR StartMonth =
+			    CALCULATE(
+			        MAX(HRIF_Communities_Data[reporting_period]),
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID,
+			        HRIF_Communities_Data[composite_key] = compositekey,
+			        HRIF_Communities_Data[reporting_period] <= StartDate
+			    )
+			
+			VAR StartActual =
+			    CALCULATE(
+			        SUM(HRIF_Communities_Data[aggregate_count]),
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID,
+			        HRIF_Communities_Data[composite_key] = compositekey,
+			        HRIF_Communities_Data[reporting_period] = StartMonth
+			    )
+			
+			-- Data completeness
+			VAR DataMissing =
+			    ISBLANK(Actual) || ISBLANK(ProjWithoutHRIF) || ISBLANK(ProjWithHRIF) || ISBLANK(StartActual) || ISBLANK(LatestMonth)
+			
+			-- Since-start signals
+			VAR SinceStartReduction = NOT ISBLANK(StartActual) && Actual < StartActual
+			VAR SinceStartIncrease  = NOT ISBLANK(StartActual) && Actual > StartActual
+			VAR SameAsStart         = NOT ISBLANK(StartActual) && Actual = StartActual
+			
+			-- Because ProjWithHRIF <= ProjWithoutHRIF (stated rule)
+			VAR LowerThanBoth      = Actual < ProjWithHRIF
+			VAR BetweenProjections = NOT LowerThanBoth && Actual < ProjWithoutHRIF     -- i.e., ProjWithHRIF <= Actual < ProjWithoutHRIF
+			VAR AboveBoth          = Actual >= ProjWithoutHRIF
+			
+			-- Pre-implementation
+			VAR PreCheck =
+			    IF(LatestMonth < StartDate, "🕒 Project has not started yet")
+			
+			-- During project (prioritize 'reduction since start' and use explicit names)
+			VAR StatusDuring =
+			    SWITCH(
+			        TRUE(),
+			        DataMissing, "❔ Data unavailable",
+			
+			        -- Reduction since start (key identification)
+			        SinceStartReduction && LowerThanBoth,
+			            "✅ ⬇️ Reduction since start and lower than projection with HRIF & without HRIF",
+			        SinceStartReduction && BetweenProjections,
+			            "🌟 ⬇️ Reduction since start; between projections (higher than with HRIF, lower than without HRIF)",
+			        SinceStartReduction && AboveBoth,
+			            "↘️ ⬇️ Reduction since start, but higher than projection with HRIF & without HRIF",
+			
+			        -- Increase since start
+			        SinceStartIncrease && LowerThanBoth,
+			            "⚠️ ⬆️ Increase since start, yet lower than projection with and without HRIF",
+			        SinceStartIncrease && BetweenProjections,
+			            "⚠️ ⬆️ Increase since start; between projections (higher than with HRIF, lower than without HRIF)",
+			        SinceStartIncrease && AboveBoth,
+			            "❌ ⬆️ Increase since start and higher than projection with HRIF & without HRIF",
+			
+			        -- No change vs start
+			        SameAsStart && LowerThanBoth,
+			            "ℹ️ No net change vs start, lower than projection with and without HRIF",
+			        SameAsStart && BetweenProjections,
+			            "ℹ️ No net change vs start; between projections (higher than with HRIF, lower than without HRIF)",
+			        SameAsStart && AboveBoth,
+			            "ℹ️ No net change vs start and higher than projection with and without HRIF",
+			
+			        "ℹ️ Status unclear with current filters"
+			    )
+			
+			-- End-of-project
+			VAR EndStatus =
+			    SWITCH(
+			        TRUE(),
+			        DataMissing,
+			            "❔ Project ended, but data unavailable",
+			        SinceStartReduction && LowerThanBoth,
+			            "✅ Project ended: reduction since start and lower than projection with HRIF & without HRIF",
+			        SinceStartReduction && BetweenProjections,
+			            "👍 Project ended: reduction since start; between projections (higher than with HRIF, lower than without HRIF)",
+			        SinceStartReduction && AboveBoth,
+			            "👍 Project ended: reduction since start, but higher than projection with HRIF & without HRIF",
+			        SinceStartIncrease && AboveBoth,
+			            "❌ Project ended: increase since start and higher than projection with HRIF & without HRIF",
+			        SinceStartIncrease && BetweenProjections,
+			            "⚠️ Project ended: increase since start; between projections (higher than with HRIF, lower than without HRIF)",
+			        SinceStartIncrease && LowerThanBoth,
+			            "⚠️ Project ended: increase since start, yet lower than projection with HRIF & without HRIF",
+			        SameAsStart && LowerThanBoth,
+			            "ℹ️ Project ended: no net change vs start, lower than projection with HRIF & without HRIF",
+			        SameAsStart && BetweenProjections,
+			            "ℹ️ Project ended: no net change vs start; between projections (higher than with HRIF, lower than without HRIF)",
+			        SameAsStart && AboveBoth,
+			            "ℹ️ Project ended: no net change vs start, higher than projection with HRIF & without HRIF",
+			        "ℹ️ Project ended: status unclear"
+			    )
+			
+			RETURN
+			    IF(
+			        Incomplete,
+			        BLANK(),
+			        IF(
+			            NOT ISBLANK(PreCheck),
+			            PreCheck,
+			            IF(
+			                LatestMonth >= EndDate,
+			                EndStatus & UNICHAR(10) & "(as of " & FORMAT(LatestMonth, "yyyy-mm-dd") & ")",
+			                StatusDuring & UNICHAR(10) & "(as of " & FORMAT(LatestMonth, "yyyy-mm-dd") & ")"
+			            )
+			        )
+			    )
+			
+			```
+		displayFolder: HRIF
+		lineageTag: 485ab502-1be4-43ba-bd70-06a16795e09d
+
+	measure 'Expected vs Actual (Active Homelessness - Last Month)' = ```
+			
+			VAR ImplDate     = MAX(HRIF_Projects[project_start_date])
+			VAR EndDate      = MAX(HRIF_Projects[project_end_date])
+			VAR CommunityID  = MAX(HRIF_Projects[community_id])
+			VAR PopID   =MAX(HRIF_Projects[target_population])
+			VAR MetricID     = 1
+			var composite= max(HRIF_ActiveHomelessProjection[composite_key])
+			-- Exit early if project context is missing
+			VAR MissingInputs = ISBLANK(CommunityID) || ISBLANK(PopID) || ISBLANK(ImplDate) || ISBLANK(EndDate)
+			
+			-- Get all reporting periods with actual data
+			VAR ActualPeriods =
+			    CALCULATETABLE(
+			        VALUES(HRIF_Communities_Data[reporting_period]),
+			        HRIF_Communities_Data[composite_key] = composite,
+			        HRIF_Communities_Data[target_population] = PopID,
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[reporting_period] <= EndDate
+			    )
+			
+			-- Get all reporting periods with projections
+			VAR ProjectedPeriods =
+			    CALCULATETABLE(
+			        VALUES('HRIF_ActiveHomelessProjection'[reporting_period]),
+			        'HRIF_ActiveHomelessProjection'[composite_key] = composite
+			    )
+			
+			-- Find latest common period
+			VAR LatestMonth =
+			    MAXX(
+			        INTERSECT(ActualPeriods, ProjectedPeriods),
+			        [reporting_period]
+			    )
+			
+			-- Actual and Projected values at that period
+			VAR Actual =
+			    CALCULATE(
+			        MAX(HRIF_Communities_Data[aggregate_count]),
+			        HRIF_Communities_Data[composite_key] = composite,
+			        HRIF_Communities_Data[reporting_period] = LatestMonth,
+			        factsubmissionvalues[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID
+			    )
+			
+			VAR Projected =
+			    CALCULATE(
+			        MAX('HRIF_ActiveHomelessProjection'[projected_value]),
+			        'HRIF_ActiveHomelessProjection'[composite_key] = composite,
+			        'HRIF_ActiveHomelessProjection'[reporting_period] = LatestMonth
+			    )
+			VAR Projected2 =
+			    CALCULATE(
+			        MAX('HRIF_ActiveHomelessProjection'[expected_value_with_goal]),
+			        'HRIF_ActiveHomelessProjection'[composite_key] = composite,
+			        'HRIF_ActiveHomelessProjection'[reporting_period] = LatestMonth
+			    )
+			RETURN
+			IF(
+			    MissingInputs || ISBLANK(LatestMonth),
+			    "Data unavailable",
+			    IF(
+			        NOT ISBLANK(Actual) && NOT ISBLANK(Projected),
+			        "Actual: " & FORMAT(Actual, "#,0") & UNICHAR(10) & 
+			        "Projected without HRIF: " & FORMAT(Projected, "#,0.0") & UNICHAR(10) & 
+			        "Projected with HRIF: " & FORMAT(Projected2, "#,0.0") & 
+			        UNICHAR(10) & "As of " & FORMAT(LatestMonth, "yyyy-mm-dd") ,
+			        "Actual and/or projected values are not available" 
+			    )
+			)
+			
+			```
+		displayFolder: HRIF
+		lineageTag: 8a64073e-5d19-480d-a292-1b95d81bba7c
+
+	measure 'Expected vs Actual (% Change Since Start)' = ```
+			
+			VAR ImplDate     = MAX(HRIF_Projects[project_start_date])
+			VAR EndDate      = MAX(HRIF_Projects[project_end_date])
+			VAR CommunityID  = MAX(HRIF_Projects[community_id])
+			VAR PopID        = MAX(HRIF_Projects[target_population])
+			VAR MetricID     = 1
+			VAR Composite    = MAX(HRIF_ActiveHomelessProjection[composite_key])
+			
+			VAR MissingInputs = ISBLANK(CommunityID) || ISBLANK(PopID) || ISBLANK(ImplDate) || ISBLANK(EndDate)
+			
+			-- Value at project start
+			VAR StartActual =
+			    CALCULATE(
+			        SUM(HRIF_Communities_Data[aggregate_count]),
+			        HRIF_Communities_Data[composite_key] = Composite,
+			        HRIF_Communities_Data[reporting_period] = ImplDate,
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID
+			    )
+			
+			-- Latest actual value
+			VAR LatestMonthActual =
+			    CALCULATE(
+			        MAX(HRIF_Communities_Data[reporting_period]),
+			        HRIF_Communities_Data[composite_key] = Composite,
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID,
+			        HRIF_Communities_Data[reporting_period] <= EndDate
+			    )
+			
+			VAR LatestActual =
+			    CALCULATE(
+			        SUM(HRIF_Communities_Data[aggregate_count]),
+			        HRIF_Communities_Data[composite_key] = Composite,
+			        HRIF_Communities_Data[reporting_period] = LatestMonthActual,
+			        HRIF_Communities_Data[metric_id] = MetricID,
+			        HRIF_Communities_Data[target_population] = PopID
+			    )
+			
+			-- Latest projected values
+			VAR LatestMonthProj =
+			    CALCULATE(
+			        MAX('HRIF_ActiveHomelessProjection'[reporting_period]),
+			        'HRIF_ActiveHomelessProjection'[composite_key] = Composite,
+			        'HRIF_ActiveHomelessProjection'[reporting_period] <= EndDate,
+			        'HRIF_ActiveHomelessProjection'[reporting_period]=LatestMonthActual
+			    )
+			
+			VAR ProjectedWithout =
+			    CALCULATE(
+			        MAX('HRIF_ActiveHomelessProjection'[projected_value]),
+			        'HRIF_ActiveHomelessProjection'[composite_key] = Composite,
+			        'HRIF_ActiveHomelessProjection'[reporting_period] = LatestMonthProj
+			    )
+			
+			VAR ProjectedWith =
+			    CALCULATE(
+			        MAX('HRIF_ActiveHomelessProjection'[expected_value_with_goal]),
+			        'HRIF_ActiveHomelessProjection'[composite_key] = Composite,
+			        'HRIF_ActiveHomelessProjection'[reporting_period] = LatestMonthProj
+			    )
+			
+			-- Percentage changes
+			VAR ActualChange = 
+			    IF(
+			        NOT ISBLANK(StartActual) && StartActual <> 0,
+			        DIVIDE(LatestActual - StartActual, StartActual),
+			        BLANK()
+			    )
+			
+			VAR ProjectedWithoutChange =
+			    IF(
+			        NOT ISBLANK(StartActual) && StartActual <> 0,
+			        DIVIDE(ProjectedWithout - StartActual, StartActual),
+			        BLANK()
+			    )
+			
+			VAR ProjectedWithChange =
+			    IF(
+			        NOT ISBLANK(StartActual) && StartActual <> 0,
+			        DIVIDE(ProjectedWith - StartActual, StartActual),
+			        BLANK()
+			    )
+			
+			RETURN
+			IF(
+			    MissingInputs || ISBLANK(LatestMonthProj) || ISBLANK(StartActual),
+			    "Data unavailable",
+			    "Actual % change: " & FORMAT(ActualChange, "0.0%") & UNICHAR(10) &
+			    "Projected % change without HRIF: " & FORMAT(ProjectedWithoutChange, "0.0%") & UNICHAR(10) &
+			    "Projected % change with HRIF: " & FORMAT(ProjectedWithChange, "0.0%") & UNICHAR(10) &
+			    "Since " & format(ImplDate, "yyyy-mm-dd") & " as of " & format(LatestMonthProj, "yyyy-mm-dd")
+			)
+			
+			```
+		displayFolder: HRIF
+		lineageTag: f5813f34-8936-447c-aeaa-ad291cad2ff6
+
+	measure 'Chronic and All Homeless title' = "Chronic and All Homeless (>) " & selectedvalue(DimPopulation[sub_population_en])
+		displayFolder: Homeless+Chronic
+		lineageTag: 6aa4caf5-d9f8-4d45-b00a-627d3d17831a
+
+	measure cardtitle = selectedvalue( DimPopulation[composite_name_en])
+		displayFolder: Homeless+Chronic
+		lineageTag: 30dc102e-a583-4a68-8a07-0c3493c38bd2
+
+	measure 'HRIF Latest RP End (Fallback)' =
+			
+			VAR LatestRP   = [HRIF Latest Submitted RP]
+			VAR StartDate  = MAX( HRIF_Projects[project_start_date] )
+			VAR FallbackRP = EOMONTH( StartDate, -1 )
+			RETURN
+			EOMONTH( COALESCE( LatestRP, FallbackRP ), 0 )
+		formatString: General Date
+		displayFolder: HRIF Summaries
+		lineageTag: 71cf76c5-85da-4af0-92be-36aa2d291e04
+
+	measure 'HRIF Latest Submitted RP' =
+			
+			VAR Composite = MAX( HRIF_Projects[composite_key] )
+			VAR MetricID  = 1   -- Active Homeless; change if you want a selector
+			RETURN
+			CALCULATE(
+			    MAX( HRIF_Communities_Data[reporting_period] ),
+			    HRIF_Communities_Data[composite_key] = Composite,
+			    HRIF_Communities_Data[metric_id] = MetricID
+			)
+		formatString: General Date
+		displayFolder: HRIF Summaries
+		lineageTag: 4c6a9bb8-4da1-4623-b291-b44f5987aadb
+
+	measure 'HRIF Expected RP End' =
+			
+			VAR StartDate = SELECTEDVALUE( HRIF_Projects[project_start_date] )
+			VAR EndDate   = SELECTEDVALUE( HRIF_Projects[project_end_date] )
+			VAR PriorEnd  = EOMONTH( TODAY(), -1 )
+			VAR FirstExp  = IF( ISBLANK(StartDate), BLANK(), EOMONTH( StartDate, 0 ) )
+			VAR LastAllow = IF( ISBLANK(EndDate), DATE(9999,12,31), EOMONTH( EndDate, 0 ) )
+			RETURN IF( ISBLANK(FirstExp), BLANK(), MIN( LastAllow, MAX( PriorEnd, FirstExp ) ) )
+		formatString: General Date
+		displayFolder: HRIF Summaries
+		lineageTag: 4d765460-566d-4d25-b1d5-c8b12f62cd50
+
+	measure 'HRIF Grace Cutoff' =
+			VAR expEnd = [HRIF Expected RP End]
+			RETURN IF( ISBLANK(expEnd), BLANK(), expEnd + 15 )
+		formatString: General Date
+		displayFolder: HRIF Summaries
+		lineageTag: ec9450b9-63ca-4103-ba5e-ba2350a05080
+
+	measure 'HRIF Project Submission Status' =
+			
+			VAR ProjectId  = SELECTEDVALUE( HRIF_Projects[id] )
+			RETURN
+			IF (
+			  ISBLANK(ProjectId), BLANK(),
+			  VAR StartDate    = SELECTEDVALUE( HRIF_Projects[project_start_date] )
+			  VAR HasStarted   = TODAY() >= ( EOMONTH(StartDate,0) + 1 )
+			  VAR expectedEnd  = [HRIF Expected RP End]
+			  VAR grace        = [HRIF Grace Cutoff]
+			  VAR latestEnd    = [HRIF Latest RP End (Fallback)]
+			  VAR monthsBehind = [HRIF Months Behind]
+			  RETURN
+			    IF( NOT HasStarted, BLANK(),
+			      SWITCH( TRUE(),
+			        latestEnd >= expectedEnd,                              "Up-to-date Projects",
+			        monthsBehind >= 2,                                    "Late Projects",          // NEW rule
+			        TODAY() <= grace,                                     "Within 15-day Window",
+			                                                              "Late Projects"
+			      )
+			    )
+			)
+		displayFolder: HRIF Summaries
+		lineageTag: 6f1a6e81-9026-4d1a-a036-d7641a3ce7d9
+
+	measure 'Up-to-date Projects (HRIF)' =
+			
+			CALCULATE (
+			    DISTINCTCOUNT ( HRIF_Projects[id] ),
+			    KEEPFILTERS ( FILTER ( HRIF_Projects, [HRIF Project Submission Status] = "Up-to-date Projects" ) )
+			)
+		formatString: 0
+		displayFolder: HRIF Summaries
+		lineageTag: 195b4895-edcc-459e-a4d8-35171c3a5130
+
+	measure 'Within 15-day Window (HRIF)' =
+			
+			CALCULATE (
+			    DISTINCTCOUNT ( HRIF_Projects[id] ),
+			    KEEPFILTERS ( FILTER ( HRIF_Projects, [HRIF Project Submission Status] = "Within 15-day Window" ) )
+			)
+		formatString: 0
+		displayFolder: HRIF Summaries
+		lineageTag: 702d9e98-1d2e-4e29-a56f-7180721278cd
+
+	measure 'Late Projects (HRIF)' =
+			
+			CALCULATE (
+			    DISTINCTCOUNT ( HRIF_Projects[id] ),
+			    KEEPFILTERS ( FILTER ( HRIF_Projects, [HRIF Project Submission Status] = "Late Projects" ) )
+			)
+		formatString: 0
+		displayFolder: HRIF Summaries
+		lineageTag: ddcb074b-dbce-49d6-9d73-04cf7c4e7944
+
+	measure 'HRIF Projects in Bucket' = ```
+			
+			VAR b    = SELECTEDVALUE(HRIF_LateBuckets[Bucket])
+			VAR Proj = VALUES(HRIF_Projects[composite_key])
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    b = "4+ Months Late", COUNTROWS( FILTER(Proj, [HRIF Months Late] >= 4) ),
+			    b = "3 Months Late",  COUNTROWS( FILTER(Proj, [HRIF Months Late] = 3) ),
+			    b = "2 Months Late",  COUNTROWS( FILTER(Proj, [HRIF Months Late] = 2) ),
+			    b = "1 Month Late",   COUNTROWS( FILTER(Proj, [HRIF Months Late] = 1) ),
+			    BLANK()
+			)
+			
+			```
+		displayFolder: HRIF Summaries
+		lineageTag: c26e23dd-a1d6-4317-8398-8b204add39db
+
+	measure 'HRIF Months Late' = ```
+			
+			VAR status1      = [HRIF Project Submission Status]
+			VAR expectedEnd = [HRIF Expected RP End]
+			VAR latestEnd   = [HRIF Latest RP End (Fallback)]
+			RETURN
+			IF(
+			    status1 = "Late Projects",
+			    DATEDIFF( latestEnd, expectedEnd, MONTH ),
+			    BLANK()
+			)
+			
+			```
+		formatString: 0
+		displayFolder: HRIF Summaries
+		lineageTag: 0a0f33eb-f553-408b-8331-72bcbb2d4bf5
+
+	measure 'Show Community Bucket' = ```
+			
+			VAR b = SELECTEDVALUE( HRIF_LateBuckets[Bucket] )       
+			VAR m = [HRIF Months Late]                          
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    b = "1 Month Late"  && m = 1, 1,
+			    b = "2 Months Late" && m = 2, 1,
+			    b = "3 Months Late" && m = 3, 1,
+			    b = "4+ Months Late" && m >= 4, 1,
+			    0
+			)
+			
+			```
+		formatString: 0
+		displayFolder: Homeless+Chronic
+		lineageTag: 671f22a2-c501-430a-9123-2fadbcd6af44
+
+	measure 'Tooltip – Communities' =
+			
+			VAR commsTable =
+			    FILTER(
+			        VALUES( HRIF_Projects[community_name] ),
+			        [Show Community Bucket] = 1
+			    )
+			VAR total = COUNTROWS( commsTable )
+			
+			-- adjust how many to show before "+N more"
+			VAR showN = 12
+			
+			VAR listShown =
+			   " - " & CONCATENATEX(
+			        TOPN( showN, commsTable, HRIF_Projects[community_name], ASC ),
+			        HRIF_Projects[community_name] & UNICHAR(10) ,
+			        " - "
+			    )
+			VAR extra = total - showN
+			RETURN if (total=1, ("The community that is " & SELECTEDVALUE( HRIF_LateBuckets[Bucket], "Selected bucket" ) & " :"  &UNICHAR(10) &
+			SWITCH(
+			    TRUE(),
+			    total = 0, "-",
+			    extra > 0, listShown & " - +" & FORMAT(extra, "#,0") & " more",
+			    listShown
+			)), ("Communities that are " & SELECTEDVALUE( HRIF_LateBuckets[Bucket], "Selected bucket" ) & " :"  &UNICHAR(10) &
+			SWITCH(
+			    TRUE(),
+			    total = 0, "-",
+			    extra > 0, listShown & " - +" & FORMAT(extra, "#,0") & " more",
+			    listShown)
+			))
+		displayFolder: Homeless+Chronic
+		lineageTag: c58b6670-2740-4508-8001-b7547d38b968
+
+	measure 'Active Status' =
+			
+			VAR s = [Active Homelessness Status]
+			VAR cut = FIND(UNICHAR(10) & "(as of ", s, 1, 0)
+			RETURN IF(cut>0, LEFT(s, cut-1), s)
+		displayFolder: HRIF Summaries
+		lineageTag: fb1903f4-c62c-4de2-bfd1-fc6068c5ddb6
+
+	measure 'Active Status (bucket)'
+		isHidden
+		displayFolder: HRIF Summaries
+		lineageTag: fca9ff07-c4d6-4f3f-9780-2dbaca3fb37b
+
+		changedProperty = IsHidden
+
+	measure 'HRIF Projects – Status Summary' = ```
+			
+			/* 1) One row per project */
+			VAR ProjectsBase =
+			    SUMMARIZE(
+			        ALLSELECTED(HRIF_Projects),
+			        HRIF_Projects[composite_key],
+			        "StartDate", MAX(HRIF_Projects[project_start_date]),
+			        "EndActual", MAXX(HRIF_Projects, COALESCE(HRIF_Projects[termination_date], HRIF_Projects[project_end_date])),
+			        "CommID",    MAX(HRIF_Projects[community_id]),
+			        "PopID",     MAX(HRIF_Projects[target_population])
+			    )
+			
+			/* 2) Add LatestDate per project (community + population + metric = 1) */
+			VAR WithLatest =
+			    ADDCOLUMNS(
+			        ProjectsBase,
+			        "LatestDate",
+			            VAR c = [CommID]
+			            VAR p = [PopID]
+			            RETURN
+			            CALCULATE(
+			                MAX(HRIF_Communities_Data[reporting_period]),
+			                FILTER(
+			                    ALL(HRIF_Communities_Data),
+			                    HRIF_Communities_Data[community_id]      = c &&
+			                    HRIF_Communities_Data[target_population] = p &&
+			                    HRIF_Communities_Data[metric_id]         = 1
+			                )
+			            )
+			    )
+			
+			/* 3) Add EligibleFrom (month after start, i.e., start-month end + 1 day) */
+			VAR WithEligible =
+			    ADDCOLUMNS(
+			        WithLatest,
+			        "EligibleFrom",
+			            IF( ISBLANK([StartDate]), BLANK(), EOMONTH([StartDate], 0) + 1 )
+			    )
+			
+			/* 4) Add flags (now we can reference LatestDate & EligibleFrom) */
+			VAR Projects =
+			    ADDCOLUMNS(
+			        WithEligible,
+			        "WindowOpen",                NOT ISBLANK([EligibleFrom]) && TODAY() >= [EligibleFrom],
+			        "HasSubmissionAfterStart",   NOT ISBLANK([LatestDate])   && [LatestDate] >= [StartDate],
+			        "EndedNow",                  NOT ISBLANK([EndActual])    && [EndActual] < TODAY()
+			    )
+			
+			/* 5) Mutually exclusive buckets */
+			VAR NotStarted =
+			    COUNTROWS( FILTER( Projects, NOT [WindowOpen] ) )
+			
+			VAR Active =
+			    COUNTROWS(
+			        FILTER(
+			            Projects,
+			            [WindowOpen] &&
+			            [HasSubmissionAfterStart] &&
+			            NOT [EndedNow]
+			        )
+			    )
+			
+			VAR StartedNoSubmission =
+			    COUNTROWS(
+			        FILTER(
+			            Projects,
+			            [WindowOpen] &&
+			            NOT [HasSubmissionAfterStart] &&
+			            NOT [EndedNow]
+			        )
+			    )
+			
+			VAR Ended =
+			    COUNTROWS( FILTER( Projects, [EndedNow] ) )
+			
+			VAR Total = COUNTROWS( Projects )
+			
+			RETURN
+			    "Total Projects: " & FORMAT(Total, "#,0") & UNICHAR(10) &
+			    " • 🟢 Active: " & FORMAT(Active, "#,0") & UNICHAR(10) &
+			    " • 🟠 Started, no submission yet: " & FORMAT(StartedNoSubmission, "#,0") & UNICHAR(10) &
+			    if (NotStarted, " • 🟡 Not started: " & FORMAT(NotStarted, "#,0") & UNICHAR(10),"") &
+			    " • 🔴 Ended: " & FORMAT(Ended, "#,0")
+			
+			```
+		displayFolder: HRIF Progress
+		lineageTag: 78e2f0ce-8e5c-41bf-a5f0-a8d18f3ff69d
+
+	measure 'Std % Δ vs Baseline (Row)' =
+			
+			VAR m = SELECTEDVALUE ( HRIF_Projects[data_point] )                  -- 2 = higher is better
+			VAR v = SELECTEDVALUE ( HRIF_Projects[percent_change_from_baseline] )
+			RETURN IF ( ISBLANK ( v ), BLANK (), IF ( m = 2, v, -v ) )
+		displayFolder: HRIF Summaries
+		lineageTag: c70543c9-e655-41cf-875b-2f9cf006e4b5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Std % Δ vs Baseline' = ```
+			
+			VAR T =
+			    SUMMARIZE (
+			        HRIF_Projects,
+			        HRIF_Projects[id],
+			        "metric",  MAX ( HRIF_Projects[data_point] ),
+			        "pc",      MAX ( HRIF_Projects[percent_change_from_baseline] )
+			    )
+			RETURN
+			AVERAGEX (
+			    T,
+			    VAR m = [metric]
+			    VAR v = [pc]
+			    RETURN IF ( ISBLANK ( v ), BLANK (), IF ( m = 2, v, -v ) )
+			)
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: HRIF Summaries
+		lineageTag: 2176f1e5-6852-42e4-a8d1-6ed28641344a
+
+	measure 'Avg Std % Δ vs Aim' = ```
+			
+			VAR T =
+			    SUMMARIZE (
+			        HRIF_Projects,
+			        HRIF_Projects[id],
+			        "metric",  MAX ( HRIF_Projects[data_point] ),
+			        "pc",      MAX ( HRIF_Projects[percent_change_from_aim] )
+			    )
+			RETURN
+			AVERAGEX (
+			    T,
+			    VAR m = [metric]
+			    VAR v = [pc]
+			    RETURN IF ( ISBLANK ( v ), BLANK (), IF ( m = 2, v, -v ) )
+			)
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: HRIF Summaries
+		lineageTag: 01bf97bd-581e-482c-b1da-0a83f484243a
+
+	measure 'HRIF Months Behind' =
+			
+			VAR latestEnd   = [HRIF Latest RP End (Fallback)]
+			VAR expectedEnd = [HRIF Expected RP End]
+			RETURN IF( ISBLANK(latestEnd) || ISBLANK(expectedEnd), BLANK(),
+			           DATEDIFF( EOMONTH(latestEnd,0), EOMONTH(expectedEnd,0), MONTH ) )
+		formatString: 0
+		displayFolder: HRIF Summaries
+		lineageTag: d574e309-f0e3-4cc8-ba49-e411615a01ad
+
+	measure 'Active Homelessness Sum (Collective)' = ```
+			
+			VAR MetricID = 1  // Active Homelessness
+			
+			// One row per project (community/population)
+			VAR ProjTable =
+			    SUMMARIZE(
+			        HRIF_Projects,
+			        HRIF_Projects[composite_key],
+			        HRIF_Projects[target_population],
+			        "StartDate", MAX(HRIF_Projects[project_start_date]),
+			        "EndDate",   MAX(HRIF_Projects[project_end_date])
+			    )
+			
+			RETURN
+			SUMX(
+			    ProjTable,
+			    VAR compositekey = [composite_key]
+			    VAR PopID        = [target_population]
+			    VAR StartDate    = [StartDate]
+			    VAR EndDate      = [EndDate]
+			
+			    // Latest reported month up to EndDate
+			    VAR LatestMonth =
+			        CALCULATE(
+			            MAX(HRIF_Communities_Data[reporting_period]),
+			            HRIF_Communities_Data[metric_id] = MetricID,
+			            HRIF_Communities_Data[target_population] = PopID,
+			            HRIF_Communities_Data[composite_key] = compositekey,
+			            HRIF_Communities_Data[reporting_period] <= EndDate
+			            // -- optional data quality filters:
+			            // , HRIF_Communities_Data[is_quality_data] = 1
+			            // , OR(HRIF_Communities_Data[is_new_submission] = 1,
+			            //      ISBLANK(HRIF_Communities_Data[is_new_submission]))
+			        )
+			
+			    // Actual at LatestMonth
+			    VAR Actual =
+			        CALCULATE(
+			            SUM(HRIF_Communities_Data[aggregate_count]),
+			            HRIF_Communities_Data[metric_id] = MetricID,
+			            HRIF_Communities_Data[target_population] = PopID,
+			            HRIF_Communities_Data[composite_key] = compositekey,
+			            HRIF_Communities_Data[reporting_period] = LatestMonth
+			        )
+			
+			    // Start month + start actual (month on/before StartDate)
+			    VAR StartMonth =
+			        CALCULATE(
+			            MAX(HRIF_Communities_Data[reporting_period]),
+			            HRIF_Communities_Data[metric_id] = MetricID,
+			            HRIF_Communities_Data[target_population] = PopID,
+			            HRIF_Communities_Data[composite_key] = compositekey,
+			            HRIF_Communities_Data[reporting_period] <= StartDate
+			        )
+			
+			    VAR StartActual =
+			        CALCULATE(
+			            SUM(HRIF_Communities_Data[aggregate_count]),
+			            HRIF_Communities_Data[metric_id] = MetricID,
+			            HRIF_Communities_Data[target_population] = PopID,
+			            HRIF_Communities_Data[composite_key] = compositekey,
+			            HRIF_Communities_Data[reporting_period] = StartMonth
+			        )
+			
+			    RETURN
+			        IF( NOT ISBLANK(LatestMonth) && StartMonth >= StartDate, Actual - StartActual, 0 )
+			)
+			
+			```
+		formatString: 0
+		displayFolder: HRIF Summaries
+		lineageTag: 697e1945-0b95-44a1-a178-db8f76ffd9c1
+
+	measure 'Active Homelessness % Change (Collective)' = ```
+			
+			VAR MetricID = 1  // Active Homelessness
+			
+			// One row per project (community/population)
+			VAR ProjTable =
+			    SUMMARIZE(
+			        HRIF_Projects,
+			        HRIF_Projects[composite_key],
+			        HRIF_Projects[target_population],
+			        "StartDate", MAX(HRIF_Projects[project_start_date]),
+			        "EndDate",   MAX(HRIF_Projects[project_end_date])
+			    )
+			
+			// ---------- totals at START ----------
+			VAR StartTotal =
+			    SUMX(
+			        ProjTable,
+			        VAR compositekey = [composite_key]
+			        VAR PopID        = [target_population]
+			        VAR StartDate    = [StartDate]
+			        VAR EndDate      = [EndDate]
+			
+			        // Start month (on/before StartDate)
+			        VAR StartMonth =
+			            CALCULATE(
+			                MAX(HRIF_Communities_Data[reporting_period]),
+			                HRIF_Communities_Data[metric_id] = MetricID,
+			                HRIF_Communities_Data[target_population] = PopID,
+			                HRIF_Communities_Data[composite_key] = compositekey,
+			                HRIF_Communities_Data[reporting_period] <= StartDate
+			            )
+			
+			        // Latest month (up to EndDate)
+			        VAR LatestMonth =
+			            CALCULATE(
+			                MAX(HRIF_Communities_Data[reporting_period]),
+			                HRIF_Communities_Data[metric_id] = MetricID,
+			                HRIF_Communities_Data[target_population] = PopID,
+			                HRIF_Communities_Data[composite_key] = compositekey,
+			                HRIF_Communities_Data[reporting_period] <= EndDate
+			            )
+			
+			        // Start actual
+			        VAR StartActual =
+			            CALCULATE(
+			                SUM(HRIF_Communities_Data[aggregate_count]),
+			                HRIF_Communities_Data[metric_id] = MetricID,
+			                HRIF_Communities_Data[target_population] = PopID,
+			                HRIF_Communities_Data[composite_key] = compositekey,
+			                HRIF_Communities_Data[reporting_period] = StartMonth
+			            )
+			
+			        // include only eligible projects (same rule you used)
+			        RETURN IF( NOT ISBLANK(LatestMonth) && StartMonth >= StartDate, StartActual, 0 )
+			    )
+			
+			// ---------- totals at LATEST ----------
+			VAR LatestTotal =
+			    SUMX(
+			        ProjTable,
+			        VAR compositekey = [composite_key]
+			        VAR PopID        = [target_population]
+			        VAR StartDate    = [StartDate]
+			        VAR EndDate      = [EndDate]
+			
+			        VAR StartMonth =
+			            CALCULATE(
+			                MAX(HRIF_Communities_Data[reporting_period]),
+			                HRIF_Communities_Data[metric_id] = MetricID,
+			                HRIF_Communities_Data[target_population] = PopID,
+			                HRIF_Communities_Data[composite_key] = compositekey,
+			                HRIF_Communities_Data[reporting_period] <= StartDate
+			            )
+			
+			        VAR LatestMonth =
+			            CALCULATE(
+			                MAX(HRIF_Communities_Data[reporting_period]),
+			                HRIF_Communities_Data[metric_id] = MetricID,
+			                HRIF_Communities_Data[target_population] = PopID,
+			                HRIF_Communities_Data[composite_key] = compositekey,
+			                HRIF_Communities_Data[reporting_period] <= EndDate
+			            )
+			
+			        VAR Actual =
+			            CALCULATE(
+			                SUM(HRIF_Communities_Data[aggregate_count]),
+			                HRIF_Communities_Data[metric_id] = MetricID,
+			                HRIF_Communities_Data[target_population] = PopID,
+			                HRIF_Communities_Data[composite_key] = compositekey,
+			                HRIF_Communities_Data[reporting_period] = LatestMonth
+			            )
+			
+			        RETURN IF( NOT ISBLANK(LatestMonth) && StartMonth >= StartDate, Actual, 0 )
+			    )
+			
+			RETURN
+			IF( StartTotal = 0, BLANK(), DIVIDE( LatestTotal - StartTotal, StartTotal ) )
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: HRIF Summaries
+		lineageTag: 337764f2-6f30-42d8-9f15-e6a1dd6f8626
+
+	measure 'Avg Late Days – EOM Since Start (Collective; BOM lookup)' = ```
+			
+			VAR TodayDate = DATE( YEAR(TODAY()), MONTH(TODAY()), DAY(TODAY()) )
+			
+			VAR Pairs =
+			    SUMMARIZE(
+			        HRIF_Projects,
+			        HRIF_Projects[composite_key],
+			        HRIF_Projects[target_population],
+			        "StartDate", MAX( HRIF_Projects[project_start_date] ),
+			        "EndDate",   MAX( HRIF_Projects[project_end_date] )
+			    )
+			
+			VAR TotalLateDaysAcrossPairs =
+			SUMX(
+			    Pairs,
+			    VAR CompKey   = [composite_key]
+			    VAR PopID     = [target_population]
+			    VAR StartDate = [StartDate]
+			    VAR EndDate   = [EndDate]
+			
+			    VAR CapDate     = IF( ISBLANK(EndDate), TodayDate, MIN( TodayDate, EndDate ) )
+			    VAR FirstRP_BOM = DATE( YEAR(StartDate), MONTH(StartDate), 1 )
+			    /* CapDate = MIN(today, EndDate) as you already have */
+			VAR lastClosedEOM = EOMONTH( CapDate, -1 )                -- last month whose EOM <= CapDate
+			VAR LastDue_BOM   = DATE( YEAR(lastClosedEOM), MONTH(lastClosedEOM), 1 )
+			
+			    VAR N           = IF( LastDue_BOM < FirstRP_BOM, 0, DATEDIFF( FirstRP_BOM, LastDue_BOM, MONTH ) + 1 )
+			
+			    RETURN
+			    IF(
+			        N = 0, 0,
+			        SUMX(
+			            GENERATESERIES(0, N-1, 1),
+			            VAR rpBOM = EDATE( FirstRP_BOM, [Value] )
+			            VAR eom   = EOMONTH( rpBOM, 0 )
+			
+			            VAR subDT_raw =
+			                CALCULATE(
+			                    MAX( HRIF_Communities_Data[submission_time] ),
+			                    HRIF_Communities_Data[composite_key]     = CompKey,
+			                    HRIF_Communities_Data[target_population] = PopID,
+			                    HRIF_Communities_Data[reporting_period]  = rpBOM,
+			                    HRIF_Communities_Data[metric_id]         = 1,
+			                    HRIF_Communities_Data[community_id] <> 87
+			                )
+			
+			            VAR subDT =
+			                IF( ISBLANK(subDT_raw), BLANK(),
+			                    DATE( YEAR(subDT_raw), MONTH(subDT_raw), DAY(subDT_raw) ) )
+			
+			            RETURN
+			                IF(
+			                    NOT ISBLANK(subDT),
+			                    MAX(0, DATEDIFF( eom, subDT, DAY )),
+			                    MAX(0, DATEDIFF( eom, CapDate, DAY ))
+			                )
+			        )
+			    )
+			)
+			
+			VAR TotalDueMonthsAcrossPairs =
+			SUMX(
+			    Pairs,
+			    VAR StartDate   = [StartDate]
+			    VAR EndDate     = [EndDate]
+			    VAR CapDate     = IF( ISBLANK(EndDate), TodayDate, MIN( TodayDate, EndDate ) )
+			    VAR FirstRP_BOM = DATE( YEAR(StartDate), MONTH(StartDate), 1 )
+			    VAR LastDue_BOM = DATE( YEAR(CapDate),  MONTH(CapDate),  1 )
+			    RETURN IF( LastDue_BOM < FirstRP_BOM, 0, DATEDIFF( FirstRP_BOM, LastDue_BOM, MONTH ) )
+			)
+			
+			RETURN IF( TotalDueMonthsAcrossPairs = 0, BLANK(), DIVIDE( TotalLateDaysAcrossPairs, TotalDueMonthsAcrossPairs ) )
+			
+			```
+		displayFolder: HRIF Summaries
+		lineageTag: b296fe52-f068-495a-a84e-a6195defa1fb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure aimstooltip = ```
+			"Average of project’s percent change compared to its stated aims. What the number means:"& UNICHAR(10) &
+			"Positive (%) → projects are ahead of their aims on average."& UNICHAR(10) &
+			"0% → projects are on aim overall."& UNICHAR(10) &
+			"Negative (%) → projects are behind their aims on average." 
+			```
+		displayFolder: HRIF Summaries
+		lineageTag: 746ddec4-e4bd-4892-a062-9671909d82b0
+
+	measure baselinetooltip = ```
+			"Average of project’s percent change compared to its baseline(12M average of Data Point). What the number means:"& UNICHAR(10) &
+			"Positive (%) → data points improved from baseline on average."& UNICHAR(10) &
+			"0% → no change from baseline overall."& UNICHAR(10) &
+			"Negative (%) → data points got worse than baseline on average." 
+			```
+		displayFolder: HRIF Summaries
+		lineageTag: ec606e9f-6108-4fcb-be23-9a2f51916a5e
+
+	measure AHtooltip = ```
+			"The total number of people actively homeless at the project start month vs the most recent month with data (collectively for all projects).What the number means:"& UNICHAR(10) &
+			"Positive → active homelessness increased by this many people."& UNICHAR(10) &
+			"0 → no change."& UNICHAR(10) &
+			"Negative → active homelessness decreased by this many people." 
+			```
+		displayFolder: HRIF Summaries
+		lineageTag: a6c20d98-1f70-4f00-b41e-9c4dc30efeea
+
+	measure AH%tooltip = ```
+			"The % change of active homelessness since the project start (collectively for all projects).What the number means:"& UNICHAR(10) &
+			"Positive% → active homelessness increased by this %."& UNICHAR(10) &
+			"0% → no change."& UNICHAR(10) &
+			"Negative% → active homelessness decreased by this %." 
+			```
+		displayFolder: HRIF Summaries
+		lineageTag: a5f3b3a7-c9f5-431a-9310-9a11c2b458fe
+
+	measure dayslate = "average number of days each due month was submitted late, measured from the day after month-end until the actual submission date (or until today if not yet submitted)"
+		displayFolder: HRIF Summaries
+		lineageTag: 3f16d16a-ea1a-40a7-bc07-55a819399d9d
+
+	measure 'DEBUG • Late Days (by composite_key; BOM lookup, EOM late)' = ```
+			
+			VAR TodayDate = DATE( YEAR(TODAY()), MONTH(TODAY()), DAY(TODAY()) )
+			VAR Pairs =
+			    SUMMARIZE(
+			        HRIF_Projects,
+			        HRIF_Projects[composite_key],
+			        HRIF_Projects[target_population],
+			        "StartDate", MAX( HRIF_Projects[project_start_date] ),
+			        "EndDate",   MAX( HRIF_Projects[project_end_date] )
+			    )
+			RETURN
+			CONCATENATEX(
+			    Pairs,
+			    VAR CompKey   = [composite_key]
+			    VAR PopID     = [target_population]
+			    VAR StartDate = [StartDate]
+			    VAR EndDate   = [EndDate]
+			
+			    /* Use first-of-month to match fact rows */
+			    VAR FirstRP_BOM = DATE( YEAR(StartDate), MONTH(StartDate), 1 )
+			    VAR CapDate     = IF( ISBLANK(EndDate), TodayDate, MIN( TodayDate, EndDate ) )
+			   /* CapDate = MIN(today, EndDate) as you already have */
+			VAR lastClosedEOM = EOMONTH( CapDate, -1 )                -- last month whose EOM <= CapDate
+			VAR LastDue_BOM   = DATE( YEAR(lastClosedEOM), MONTH(lastClosedEOM), 1 )
+			
+			    VAR N           = IF( LastDue_BOM < FirstRP_BOM, 0, DATEDIFF( FirstRP_BOM, LastDue_BOM, MONTH ) + 1 )
+			
+			    VAR Header =
+			        "Composite=" & CompKey &
+			        ", Pop=" & PopID &
+			        " | Start=" & FORMAT(StartDate,"yyyy-MM-dd") &
+			        " | Cap="   & FORMAT(CapDate,  "yyyy-MM-dd")
+			
+			    VAR Lines =
+			        IF(
+			            N = 0,
+			            "  (no due months)",
+			            CONCATENATEX(
+			                GENERATESERIES(0, N-1, 1),
+			                VAR rpBOM = EDATE( FirstRP_BOM, [Value] )   /* 1st of month */
+			                VAR eom   = EOMONTH( rpBOM, 0 )             /* end of same month */
+			
+			                /* Pull the metric row’s submission_time for that month */
+			                VAR subDT_raw =
+			                    CALCULATE(
+			                        MAX( HRIF_Communities_Data[submission_time] ),
+			                        HRIF_Communities_Data[composite_key]     = CompKey,
+			                        HRIF_Communities_Data[target_population] = PopID,
+			                        HRIF_Communities_Data[reporting_period]  = rpBOM,
+			                        HRIF_Communities_Data[metric_id]         = 1
+			                        )
+			                    
+			
+			                VAR subDT =
+			                    IF( ISBLANK(subDT_raw), BLANK(),
+			                        DATE( YEAR(subDT_raw), MONTH(subDT_raw), DAY(subDT_raw) ) )
+			
+			                VAR lateDays =
+			                    IF(
+			                        NOT ISBLANK(subDT),
+			                        MAX( 0, DATEDIFF( eom, subDT, DAY ) ),
+			                        MAX( 0, DATEDIFF( eom, CapDate, DAY ) )
+			                    )
+			
+			                RETURN
+			                    "  " & FORMAT(rpBOM,"yyyy-MM")
+			                    & " → sub=" & IF( ISBLANK(subDT), "none", FORMAT(subDT,"yyyy-MM-dd") )
+			                    & ", late=" & FORMAT(lateDays, "0"),
+			                UNICHAR(10)
+			            )
+			        )
+			    RETURN Header & UNICHAR(10) & Lines,
+			    UNICHAR(10) & REPT("–", 48) & UNICHAR(10)
+			)
+			
+			```
+		displayFolder: HRIF Summaries
+		lineageTag: 07bc0db3-b7e2-411d-9960-fc7848d7014c
+
+	measure 'Avg Active Homelessness (by Community)' = ```
+			
+			VAR CommunitySummary =
+			    ADDCOLUMNS(
+			        -- One row per community in the current filter context (month, population etc.)
+			        SUMMARIZE(
+			            HRIF_ActiveHomelessProjection,
+			            HRIF_ActiveHomelessProjection[community_id]
+			        ),
+			        "CommunityActive",
+			            CALCULATE(
+			                AVERAGE( HRIF_ActiveHomelessProjection[active_homelessness] )
+			            )
+			    )
+			RETURN
+			    -- Now average across communities that have data in this month
+			    AVERAGEX( CommunitySummary, [CommunityActive] )
+			
+			```
+		lineageTag: f2485684-17d0-4119-8265-ab33d7d05ee9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Projected Without HRIF' =
+			
+			AVERAGE ( HRIF_ActiveHomelessProjection[projected_value] )
+		lineageTag: 3fe901d7-b75b-4b78-b614-b64cb1c0fed5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Projected With HRIF' =
+			
+			AVERAGE ( HRIF_ActiveHomelessProjection[expected_value_with_goal] )
+		lineageTag: 6aaa177b-9086-4983-932d-ac733d0fb2eb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Active vs Projections (with %)' = ```
+			
+			VAR Active      = [Avg Active Homelessness (by Community)]
+			VAR ProjWith    = [Avg Projected With HRIF]
+			VAR ProjWithout = [Avg Projected Without HRIF]
+			VAR MinProj     = MIN ( ProjWith, ProjWithout )
+			VAR MaxProj     = MAX ( ProjWith, ProjWithout )
+			
+			VAR PctWith     = [Active vs With HRIF %]
+			VAR PctWithout  = [Active vs Without HRIF %]
+			
+			VAR PctWithText    = IF ( ISBLANK ( PctWith ),    "N/A", FORMAT ( PctWith, "0.00%" ) )
+			VAR PctWithoutText = IF ( ISBLANK ( PctWithout ), "N/A", FORMAT ( PctWithout, "0.00%" ) )
+			
+			RETURN
+			IF (
+			    ISBLANK ( Active ) || ISBLANK ( ProjWith ) || ISBLANK ( ProjWithout ),
+			    BLANK (),
+			    SWITCH (
+			        TRUE(),
+			        Active < MinProj,
+			            "Lower than both projections (" &
+			            PctWithText & " vs HRIF, " &
+			            PctWithoutText & " vs No-HRIF)",
+			        Active > MaxProj,
+			            "Higher than both projections (" &
+			            PctWithText & " vs HRIF, " &
+			            PctWithoutText & " vs No-HRIF)",
+			        Active >= MinProj && Active <= MaxProj,
+			            "Between projections (" &
+			            PctWithText & " vs HRIF, " &
+			            PctWithoutText & " vs No-HRIF)"
+			    )
+			)
+			
+			```
+		lineageTag: c2b4f05a-5126-4ebb-87b4-0db9cfd26acb
+
+	measure 'Active vs With HRIF %' = ```
+			
+			VAR Active   = [Avg Active Homelessness (by Community)]
+			VAR ProjWith = [Avg Projected With HRIF]
+			RETURN
+			IF (
+			    ISBLANK ( Active ) || ISBLANK ( ProjWith ),
+			    BLANK (),
+			    DIVIDE ( Active - ProjWith, ProjWith )
+			)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 2253d317-b253-41a1-9429-b2b2a7d819aa
+
+	measure 'Active vs Without HRIF %' = ```
+			
+			VAR Active      = [Avg Active Homelessness (by Community)]
+			VAR ProjWithout = [Avg Projected Without HRIF]
+			RETURN
+			IF (
+			    ISBLANK ( Active ) || ISBLANK ( ProjWithout ),
+			    BLANK (),
+			    DIVIDE ( Active - ProjWithout, ProjWithout )
+			)
+			
+			```
+		lineageTag: 9a3d794b-bc03-43f7-a2d4-abbda33d2b03
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Portfolio % vs HRIF' =
+			
+			VAR CommunityMonth =
+			    ADDCOLUMNS(
+			        SUMMARIZE(
+			            HRIF_ActiveHomelessProjection,
+			            HRIF_ActiveHomelessProjection[community_id],
+			            HRIF_ActiveHomelessProjection[reporting_period]
+			        ),
+			        "Active",
+			            CALCULATE(
+			                AVERAGE ( HRIF_ActiveHomelessProjection[active_homelessness] )
+			            ),
+			        "WithHRIF",
+			            CALCULATE(
+			                AVERAGE ( HRIF_ActiveHomelessProjection[expected_value_with_goal] )
+			            )
+			    )
+			VAR TotalActive   = SUMX( CommunityMonth, [Active] )
+			VAR TotalWithHRIF = SUMX( CommunityMonth, [WithHRIF] )
+			var Pct= DIVIDE( TotalActive - TotalWithHRIF, TotalWithHRIF )
+			RETURN
+			IF (
+			    ISBLANK ( Pct ),
+			    BLANK (),
+			    VAR PctText = FORMAT ( ABS ( Pct ), "0.00%" )
+			    RETURN
+			        SWITCH (
+			            TRUE (),
+			            Pct > 0, "▲ " & PctText,        -- up arrow for positive
+			            Pct < 0, "▼ " & PctText,        -- down arrow for negative
+			            "● 0.0%"                        -- dot for flat
+			        )
+			)
+		lineageTag: 150f3f69-49e3-4def-a45e-afa22f47f374
+
+	measure 'Portfolio % vs no HRIF' =
+			
+			VAR CommunityMonth =
+			    ADDCOLUMNS(
+			        SUMMARIZE(
+			            HRIF_ActiveHomelessProjection,
+			            HRIF_ActiveHomelessProjection[community_id],
+			            HRIF_ActiveHomelessProjection[reporting_period]
+			        ),
+			        "Active",
+			            CALCULATE(
+			                AVERAGE ( HRIF_ActiveHomelessProjection[active_homelessness] )
+			            ),
+			        "WithHRIF",
+			            CALCULATE(
+			                AVERAGE ( HRIF_ActiveHomelessProjection[projected_value] )
+			            )
+			    )
+			VAR TotalActive   = SUMX( CommunityMonth, [Active] )
+			VAR TotalWithHRIF = SUMX( CommunityMonth, [WithHRIF] )
+			var Pct= DIVIDE( TotalActive - TotalWithHRIF, TotalWithHRIF )
+			RETURN
+			IF (
+			    ISBLANK ( Pct ),
+			    BLANK (),
+			    VAR PctText = FORMAT ( ABS ( Pct ), "0.00%" )
+			    RETURN
+			        SWITCH (
+			            TRUE (),
+			            Pct > 0, "▲ " & PctText,        -- up arrow for positive
+			            Pct < 0, "▼ " & PctText,        -- down arrow for negative
+			            "● 0.0%"                        -- dot for flat
+			        )
+			)
+		lineageTag: 6c9b0aa0-6361-4f1e-984f-3315525bed63
+
+	measure 'DataPoint Selected?' = ```
+			
+			IF (
+			    HASONEVALUE ( DimMetric[artificial_order] ),
+			    1,
+			    0
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 48c85203-174c-40e0-8d16-142991c5cdb5
+
+	measure 'Timeline Message' = ```
+			
+			IF (
+			    [DataPoint Selected?] = 1,
+			    "Cumulative Value of " & SELECTEDVALUE(DimMetric[name_en]),
+			    "Please select a data point from the slicer"
+			)
+			
+			```
+		lineageTag: 41485698-3da5-4fce-9b38-9b73cec76fcb
+
+	measure DataPointDifference =
+			
+			VAR BaselineTotal = ROUND(
+			    CALCULATE(MAX(HRIF_Summaries[value]), HRIF_Summaries[label] = "On Track"),
+			    2)
+			VAR ActualTotal   = CALCULATE(MAX(HRIF_Summaries[value]), HRIF_Summaries[label] = "actual")
+			Var difference= BaselineTotal- ActualTotal
+			VAR HigherIsBetter = SELECTEDVALUE(DimMetric[id])= 2
+			return if ( [DataPoint Selected?] =1, IF(HigherIsBetter, if (ActualTotal >= BaselineTotal, "Actual is ahead of the aims by "& abs(difference) &" collectively", "Actual is behind the aims by "& abs(difference) &" collectively"),
+			
+			if (ActualTotal >= BaselineTotal, "Actual is behind the aims by "& abs(difference) &" collectively", "Actual is ahead of the aims by "& abs(difference) &" collectively")), " ")
+		lineageTag: 16ec926d-d0b3-48c0-96d4-921bab96699e
+
+	measure DataPointDifferenceValue_Base = ```
+			
+			VAR BaselineTotal =
+			    CALCULATE (
+			        MAX ( HRIF_Summaries[value] ),
+			        HRIF_Summaries[label] = "On Track"
+			    )
+			VAR ActualTotal =
+			    CALCULATE (
+			        MAX ( HRIF_Summaries[value] ),
+			        HRIF_Summaries[label] = "Actual"
+			    )
+			VAR MetricId =
+			    SELECTEDVALUE ( HRIF_Summaries[data_point] )
+			RETURN
+			IF (
+			    MetricId = 2,
+			    ActualTotal - BaselineTotal,
+			    BaselineTotal - ActualTotal
+			)
+			
+			```
+		lineageTag: afb80ae8-ce63-49e3-b45a-fc2ff92a5ab8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure DataPointDifferenceValue = ```
+			
+			IF (
+			    ISINSCOPE ( HRIF_Summaries[data_point] ),
+			    -- Row level (one data_point in scope) → show base difference
+			    ROUND ( [DataPointDifferenceValue_Base], 2 ),
+			    -- Total level (multiple/no data_point) → sum differences across data points
+			    SUMX (
+			        VALUES ( HRIF_Summaries[data_point] ),
+			        [DataPointDifferenceValue_Base]
+			    )
+			)
+			
+			```
+		lineageTag: 9f4fbbd0-3ae6-463c-b38a-61bcfdeb06af
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure DataPointDifferenceStatus = ```
+			
+			VAR Diff    = [DataPointDifferenceValue]
+			VAR IsTotal = [DataPoint Selected?]=1
+			RETURN
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( Diff ), BLANK (),
+			    Diff > 0 && NOT IsTotal, abs( FORMAT(Diff, "0.00")) & " Ahead Aims collectively",
+			    Diff < 0 && NOT IsTotal,abs( FORMAT(Diff, "0.00"))  & " Behind Aims collectively" ,
+			    Diff > 0 && IsTotal,  SELECTEDVALUE(DimMetric[name_en]) & " are " & abs( FORMAT(Diff, "0.00")) & " Ahead Aims",
+			    Diff < 0 && IsTotal,   SELECTEDVALUE(DimMetric[name_en]) & " are " & abs( FORMAT(Diff, "0.00")) & " Behind Aims",
+			    
+			    "On track"
+			)
+			
+			```
+		lineageTag: 255a4514-9a29-4087-ad1e-b0baa5928175
+
+	measure DataPointDifferencePct = ```
+			
+			VAR IsRow =
+			    ISINSCOPE( HRIF_Summaries[data_point] )
+			
+			-- difference (same logic you already use)
+			VAR Diff =
+			    IF(
+			        IsRow,
+			        [DataPointDifferenceValue_Base],          -- per data_point
+			        SUMX(                                     -- total: sum of row differences
+			            VALUES( HRIF_Summaries[data_point] ),
+			            [DataPointDifferenceValue_Base]
+			        )
+			    )
+			
+			-- corresponding baseline (On Track)
+			VAR Baseline =
+			    IF(
+			        IsRow,
+			        [BaselineValue_Base],                     -- per data_point
+			        SUMX(                                     -- total: sum of baselines
+			            VALUES( HRIF_Summaries[data_point] ),
+			            [BaselineValue_Base]
+			        )
+			    )
+			RETURN
+			DIVIDE( Diff, Baseline )
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: af64da9d-edec-4053-a89f-d90f4973d647
+
+	measure BaselineTotal_Base = ```
+			
+			CALCULATE (
+			    MAX ( HRIF_Summaries[value] ),
+			    HRIF_Summaries[label] = "Baseline"
+			)
+			
+			```
+		lineageTag: ad8521b8-38a0-43cf-895c-3bb7f0560697
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure ActualTotal_Base = ```
+			
+			CALCULATE (
+			    MAX ( HRIF_Summaries[value] ),
+			    HRIF_Summaries[label] = "Actual"
+			)
+			
+			```
+		lineageTag: 92c54e37-21d7-4c5a-b252-087fda08dadd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure BaselineDifferencePct = ```
+			
+			VAR IsRow =
+			    ISINSCOPE ( HRIF_Summaries[data_point] )
+			VAR Diff =
+			    IF (
+			        IsRow,
+			        [BaselineDifferenceValue],
+			        SUMX ( VALUES ( HRIF_Summaries[data_point] ), [BaselineDifferenceValue] )
+			    )
+			VAR Baseline =
+			    IF (
+			        IsRow,
+			        [BaselineTotal_Base],
+			        SUMX ( VALUES ( HRIF_Summaries[data_point] ), [BaselineTotal_Base] )
+			    )
+			RETURN
+			DIVIDE ( Diff, Baseline )
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: a7a19efa-ed69-4535-a906-93c8db8d047f
+
+	measure BaselineValue_Base = ```
+			
+			CALCULATE (
+			    MAX ( HRIF_Summaries[value] ),
+			    HRIF_Summaries[label] = "On Track"
+			)
+			
+			```
+		lineageTag: f0c30868-76a9-4743-954d-a26a28126827
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure BaselineDifferenceValue = ```
+			
+			VAR IsRow =
+			    ISINSCOPE ( DimMetric[id] )   -- or HRIF_Summaries[data_point], whichever defines your rows
+			RETURN
+			IF (
+			    IsRow,
+			    [BaselineDifferenceValue_Base],                 -- per data point
+			    SUMX(                                           -- total: sum of row diffs
+			        VALUES ( DimMetric[id] ),
+			        [BaselineDifferenceValue_Base]
+			    )
+			)
+			
+			```
+		lineageTag: 45836e23-3c43-46e6-b0fb-36907d6edd29
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure BaselineDifferenceValue_Base = ```
+			
+			VAR BaselineTotal =
+			    CALCULATE (
+			        MAX ( HRIF_Summaries[value] ),
+			        HRIF_Summaries[label] = "Baseline"
+			    )
+			VAR ActualTotal =
+			    CALCULATE (
+			        MAX ( HRIF_Summaries[value] ),
+			        HRIF_Summaries[label] = "Actual"
+			    )
+			VAR MetricId =
+			    SELECTEDVALUE ( HRIF_Summaries[data_point] )
+			RETURN
+			IF (
+			    MetricId = 2,
+			    ActualTotal - BaselineTotal,
+			    BaselineTotal - ActualTotal
+			)
+			
+			```
+		lineageTag: 4dd4cfc0-ddc4-44f1-8e3b-00ee740ad307
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure BaselineDifferenceStatus = ```
+			
+			VAR Diff    = [BaselineDifferenceValue]
+			VAR IsTotal = [DataPoint Selected?]=1
+			RETURN
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( Diff ), BLANK (),
+			    Diff > 0 && NOT IsTotal, abs( FORMAT(Diff, "0.00")) & " Ahead Baselines collectively",
+			    Diff < 0 && NOT IsTotal,abs( FORMAT(Diff, "0.00"))  & " Behind Baselines collectively" ,
+			    Diff > 0 && IsTotal,  SELECTEDVALUE(DimMetric[name_en]) & " are " & abs( FORMAT(Diff, "0.00")) & " Ahead Baselines",
+			    Diff < 0 && IsTotal,   SELECTEDVALUE(DimMetric[name_en]) & " are " & abs( FORMAT(Diff, "0.00")) & " Behind Baselines",
+			    
+			    "On track"
+			)
+			
+			```
+		lineageTag: 807bc872-2edb-4172-8890-0e890e2fbcee
+
+	measure 'QBND Overlay' = ```
+			
+			VAR CurrentDate = SELECTEDVALUE(DimCalendar[Date])
+			VAR CurrentMonth = MONTH(CurrentDate)
+			VAR CurrentYear = YEAR(CurrentDate)
+			
+			VAR MatchedEvent =
+			    CALCULATE(
+			        COUNTROWS(Query1),
+			        FILTER(
+			            Query1,
+			            MONTH(Query1[reporting_value]) = CurrentMonth &&
+			            YEAR(Query1[reporting_value]) = CurrentYear &&
+			            Query1[community_id] = SELECTEDVALUE(DimCommunity[id])
+			        )
+			    )
+			
+			RETURN
+			    IF(MatchedEvent > 0, [SumActiveHomeless])
+			
+			
+			```
+		formatString: 0
+		displayFolder: HRIF
+		lineageTag: 79317a88-f8fc-4680-872f-8b445f932208
+
+	measure 'QBND Label' =
+			
+			VAR CurrentDate = SELECTEDVALUE(DimCalendar[Date])
+			VAR CurrentMonth = MONTH(CurrentDate)
+			VAR CurrentYear = YEAR(CurrentDate)
+			
+			RETURN
+			    CALCULATE(
+			        MAX(Query1[attribute_name]),
+			        FILTER(
+			            Query1,
+			            MONTH(Query1[reporting_value]) = CurrentMonth &&
+			            YEAR(Query1[reporting_value]) = CurrentYear &&
+			            Query1[community_id] = SELECTEDVALUE(DimCommunity[id])
+			        )
+			    )
+		lineageTag: 044d9043-8a0c-4fe8-a8c0-4bd1a20def3c
+
+	partition 'Measures Table' = m
+		mode: import
+		queryGroup: 'Miscellaneous Feedback'
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

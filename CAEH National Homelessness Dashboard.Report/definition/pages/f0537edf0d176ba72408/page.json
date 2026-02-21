@@ -1,0 +1,201 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "f0537edf0d176ba72408",
+  "displayName": "D1. HRIF Progress Tracker",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "6e715261c60171d85166",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "DimCommunity"
+              }
+            },
+            "Property": "id"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "d",
+              "Entity": "DimCommunity",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Not": {
+                  "Expression": {
+                    "Comparison": {
+                      "ComparisonKind": 0,
+                      "Left": {
+                        "Column": {
+                          "Expression": {
+                            "SourceRef": {
+                              "Source": "d"
+                            }
+                          },
+                          "Property": "id"
+                        }
+                      },
+                      "Right": {
+                        "Literal": {
+                          "Value": "87L"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      },
+      {
+        "name": "cd9dc0e86aaeec51dfe3",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "HRIF_Projects"
+              }
+            },
+            "Property": "confirmed"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "h",
+              "Entity": "HRIF_Projects",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "h"
+                          }
+                        },
+                        "Property": "confirmed"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "true"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "d87c5e14b4027d90570e",
+      "target": "de8ed66ca35929d16302",
+      "type": "NoFilter"
+    },
+    {
+      "source": "c75fbf9bc177815aa2a9",
+      "target": "de8ed66ca35929d16302",
+      "type": "NoFilter"
+    },
+    {
+      "source": "c75fbf9bc177815aa2a9",
+      "target": "8b849681be7d845977ac",
+      "type": "NoFilter"
+    },
+    {
+      "source": "d87c5e14b4027d90570e",
+      "target": "8b849681be7d845977ac",
+      "type": "NoFilter"
+    },
+    {
+      "source": "c75fbf9bc177815aa2a9",
+      "target": "e208191f719757e276ea",
+      "type": "NoFilter"
+    },
+    {
+      "source": "d87c5e14b4027d90570e",
+      "target": "e208191f719757e276ea",
+      "type": "NoFilter"
+    },
+    {
+      "source": "d87c5e14b4027d90570e",
+      "target": "a0b211a930a28994030b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "c75fbf9bc177815aa2a9",
+      "target": "a0b211a930a28994030b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "8b849681be7d845977ac",
+      "target": "a0b211a930a28994030b",
+      "type": "NoFilter"
+    },
+    {
+      "source": "d87c5e14b4027d90570e",
+      "target": "d33e9a18269e587e03e0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "c75fbf9bc177815aa2a9",
+      "target": "d33e9a18269e587e03e0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "8b849681be7d845977ac",
+      "target": "d33e9a18269e587e03e0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "c75fbf9bc177815aa2a9",
+      "target": "6a61a75969e8190e0da1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "d87c5e14b4027d90570e",
+      "target": "6a61a75969e8190e0da1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "d87c5e14b4027d90570e",
+      "target": "f43f9f1d402877a58ac3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "c75fbf9bc177815aa2a9",
+      "target": "f43f9f1d402877a58ac3",
+      "type": "NoFilter"
+    }
+  ]
+}

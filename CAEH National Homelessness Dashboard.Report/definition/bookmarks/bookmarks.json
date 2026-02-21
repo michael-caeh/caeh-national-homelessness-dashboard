@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "a48df750dd7eb7202da0"
+    },
+    {
+      "name": "5f117f49dcd4d68b0484"
+    },
+    {
+      "name": "ef419165d3ca94bb23e7"
+    },
+    {
+      "name": "e56f047c4a668089021a"
+    },
+    {
+      "name": "8d3a1a300149c90e98cb"
+    },
+    {
+      "name": "ca289ebf67d8c0274e2e"
+    },
+    {
+      "name": "f0cc326b38cd13bbe476"
+    },
+    {
+      "name": "8a63cca0b11d7b97d6c2"
+    },
+    {
+      "name": "9871323db44e55e2549d"
+    },
+    {
+      "name": "40c3c653ec5eec9e38cd"
+    },
+    {
+      "name": "136b8817b2512a02187e"
+    },
+    {
+      "name": "b797a1370de04cd3e648"
+    },
+    {
+      "name": "da043205e7a111649d01"
+    },
+    {
+      "name": "9563a17b088b0a1be4e4"
+    },
+    {
+      "name": "dbee1ac0030851d82ac7"
+    },
+    {
+      "name": "866a55920b0e920db38b"
+    }
+  ]
+}

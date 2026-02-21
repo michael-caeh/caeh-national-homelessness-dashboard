@@ -1,0 +1,25 @@
+table SelectedNbofMonths
+	lineageTag: fa7f9d9c-e7ae-4e0c-8664-3a9cc8699190
+
+	column Value
+		formatString: 0
+		lineageTag: 7b5f02b1-4ebb-4fd9-8319-7a0b281db629
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'NbofMonths Value' = SELECTEDVALUE('SelectedNbofMonths'[Value], 0)
+		formatString: 0
+		lineageTag: 022f8df5-d7a6-40ff-8b5e-17c2609d6111
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition SelectedNbofMonths = calculated
+		mode: import
+		source = GENERATESERIES(6,24, 1)
+
+	annotation PBI_Id = df793540e12243dbabd0b5788904e4ea
+

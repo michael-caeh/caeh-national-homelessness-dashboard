@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.5.0/schema.json",
+  "name": "42b7713ed8309d59c009",
+  "position": {
+    "x": 9.781530093366559,
+    "y": 29.475686874295675,
+    "z": 2000,
+    "height": 677.64683863881714,
+    "width": 1261.2096558760861,
+    "tabOrder": 5000
+  },
+  "visualGroup": {
+    "displayName": "Community Progress",
+    "groupMode": "ScaleMode"
+  },
+  "parentGroupName": "ce02a4d023562e4ca150",
+  "isHidden": true
+}

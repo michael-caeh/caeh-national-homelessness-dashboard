@@ -1,0 +1,45 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "8ec408e0309d3978d28b",
+  "displayName": "D3. HRIF Tool",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "f1f4a01053084577b143",
+      "target": "c7250976699d1e036e49",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f1f4a01053084577b143",
+      "target": "0ba616611856c40181dc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f1f4a01053084577b143",
+      "target": "e4aab054ba0cc6b74170",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f1f4a01053084577b143",
+      "target": "755bfbd7d6c121b8dea3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "377987ddcbb276531e0d",
+      "target": "5f4211b98b02ebaaab71",
+      "type": "NoFilter"
+    },
+    {
+      "source": "377987ddcbb276531e0d",
+      "target": "7a96f7fc4bd880185d60",
+      "type": "NoFilter"
+    },
+    {
+      "source": "377987ddcbb276531e0d",
+      "target": "7f5b5c8aa05d10a67858",
+      "type": "DataFilter"
+    }
+  ]
+}

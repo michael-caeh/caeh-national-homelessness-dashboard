@@ -1,0 +1,249 @@
+table SheltersFact
+	lineageTag: 7db3a289-ca03-401c-b8d2-ce16416c4637
+
+	measure 'Total Recent Beds' = ```
+			
+			VAR SelectedYear = 
+			    IF(
+			        ISFILTERED('DimCalendar'[Year]),
+			        SELECTEDVALUE('DimCalendar'[Year]),
+			        2023
+			    )
+			RETURN
+			    CALCULATE(
+			        SUM('SheltersFact'[Nb_of_Beds]),
+			        'DimCalendar'[Year] = SelectedYear,
+			        FILTER(SheltersFact, [IsMatchingCommunity] = 1)  -- Apply the filtering condition
+			    )
+			
+			```
+		lineageTag: 482bf2d2-d7db-4f92-9d4a-5e5d1cf5163f
+
+	measure 'Total Recent Shelters' = ```
+			
+			VAR SelectedYear = 
+			    IF(
+			        ISFILTERED('DimCalendar'[Year]),
+			        SELECTEDVALUE('DimCalendar'[Year]),
+			        2023
+			    )
+			
+			RETURN
+			    CALCULATE(
+			        SUM('SheltersFact'[Nb_of_Shelters]),
+			        'DimCalendar'[Year] = SelectedYear,
+			        FILTER(SheltersFact, [IsMatchingCommunity] = 1)  -- Apply the filtering condition
+			    )
+			
+			```
+		lineageTag: 38b816fc-124c-46d6-94b3-cc1beab5f86c
+
+	measure 'Yearly Beds Available' = ```
+			
+			CALCULATE(
+			    [Total Recent Beds],
+			    VALUES(DimCalendar[Year]),
+			    VALUES(DimCommunity[id])
+			)
+			
+			```
+		formatString: 0
+		lineageTag: d311ec63-fed8-42f7-ad49-4649fd59b98b
+
+	measure 'Card Title Beds' = ```
+			
+			IF(
+			    ISFILTERED(DimCalendar[Year]),
+			   "Number of Beds" ,"Most Recent Number of Beds"
+			    
+			)
+			
+			```
+		lineageTag: 919b18b1-dd96-40bd-ba17-ee899c494861
+
+	measure 'Card Title Shelters' = ```
+			
+			IF(
+			    ISFILTERED(DimCalendar[Year]),
+			   "Number of Shelters" ,"Most Recent Number of Shelters"
+			    
+			)
+			
+			```
+		lineageTag: 1406d661-df05-41b9-a3bb-dab5c2b3db6e
+
+	measure IsMatchingCommunity = ```
+			
+			VAR SelectedFilter = SELECTEDVALUE(CommunityFilter[Filter], "All Communities")
+			RETURN 
+			    IF(
+			        SelectedFilter = "Matching Communities",
+			        IF( 
+			            COUNTROWS(
+			                INTERSECT(VALUES(SheltersFact[geo]), VALUES(DimCommunity[name_en]))
+			            ) > 0,
+			            1, 
+			            0
+			        ),
+			        1  -- Show all communities if "All Communities" is selected
+			    )
+			
+			
+			```
+		formatString: 0
+		lineageTag: 69f9881c-7a08-41dd-93b1-6c5c024c2e01
+
+	measure 'Filtered Nb of Beds' = ```
+			
+			CALCULATE(
+			    SUM('SheltersFact'[Nb_of_Beds]),
+			    FILTER(SheltersFact, [IsMatchingCommunity] = 1)  -- Apply filtering condition
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 49dd8532-d2e3-4f1e-88a2-4f493665373e
+
+	measure 'Filtered Nb of Shelters' = ```
+			
+			CALCULATE(
+			    SUM(SheltersFact[Nb_of_Shelters]),
+			    FILTER(SheltersFact, [IsMatchingCommunity] = 1)  -- Apply filtering condition
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 2dc2c547-11dd-470f-bd84-0475598d46b4
+
+	column ref_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 335fcaa7-e797-415c-881a-731c2275ac97
+		summarizeBy: none
+		sourceColumn: ref_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column geo
+		dataType: string
+		lineageTag: a4852559-5367-4d48-beaf-9dc405d393af
+		summarizeBy: none
+		sourceColumn: geo
+
+		annotation SummarizationSetBy = Automatic
+
+	column province
+		dataType: string
+		lineageTag: ff44e40d-698e-44df-8b6b-dd22a65e4d8f
+		summarizeBy: none
+		sourceColumn: province
+
+		annotation SummarizationSetBy = Automatic
+
+	column type_of_shelter
+		dataType: string
+		lineageTag: 7cfaa68f-f79b-476d-8ae8-760894cdf803
+		summarizeBy: none
+		sourceColumn: type_of_shelter
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_population
+		dataType: string
+		lineageTag: bede8791-6313-4d7d-ac05-ba67a3f321b2
+		summarizeBy: none
+		sourceColumn: target_population
+
+		annotation SummarizationSetBy = Automatic
+
+	column nb_of_beds
+		dataType: int64
+		formatString: 0
+		lineageTag: c6a71b76-5219-46e0-921f-5425ba3b2077
+		summarizeBy: sum
+		sourceColumn: nb_of_beds
+
+		annotation SummarizationSetBy = Automatic
+
+	column nb_of_shelters
+		dataType: int64
+		formatString: 0
+		lineageTag: f152ec14-975c-4b2b-baf4-ba334f1ef739
+		summarizeBy: sum
+		sourceColumn: nb_of_shelters
+
+		annotation SummarizationSetBy = Automatic
+
+	partition SheltersFact = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database(
+				    "caehserver.database.windows.net",
+				    "caehdb",
+				    [
+				      Query = "
+				        /* Long → Wide: create nb_of_beds and nb_of_shelters */
+				        WITH base AS (
+				          SELECT
+				              ref_date =
+				                COALESCE(
+				                  TRY_CONVERT(date, ref_date),
+				                  TRY_CONVERT(date, CONCAT(LEFT(CONVERT(varchar(10), ref_date),4), '-01-01'))
+				                ),
+				              geo,
+				              province,
+				              type_of_shelter = CASE
+				                  WHEN LTRIM(RTRIM(type_of_shelter)) = 'Domestic violence shelter' THEN 'Domestic Violence Shelter'
+				                  WHEN LTRIM(RTRIM(type_of_shelter)) = 'Emergency shelter'         THEN 'Emergency Shelter'
+				                  WHEN LTRIM(RTRIM(type_of_shelter)) = 'Transitional housing'      THEN 'Transitional Housing'
+				                  ELSE LTRIM(RTRIM(type_of_shelter))
+				              END,
+				              target_population = CASE
+				                  WHEN LTRIM(RTRIM(target_population)) = 'General - all genders' THEN 'All Genders'
+				                  WHEN LTRIM(RTRIM(target_population)) = 'General - women'       THEN 'Women'
+				                  WHEN LTRIM(RTRIM(target_population)) = 'General - men'         THEN 'Men'
+				                  ELSE LTRIM(RTRIM(target_population))
+				              END,
+				              stat  = LTRIM(RTRIM(stats)),
+				              value = TRY_CONVERT(int, aggregate_value)
+				          FROM dbo.Shelters_HICC
+				          WHERE target_population IS NOT NULL
+				        )
+				        SELECT
+				            ref_date,
+				            geo,
+				            province,
+				            type_of_shelter,
+				            target_population,
+				            nb_of_beds     = SUM(CASE WHEN stat = 'Number of beds'     THEN value ELSE 0 END),
+				            nb_of_shelters = SUM(CASE WHEN stat = 'Number of shelters' THEN value ELSE 0 END)
+				        FROM base
+				        GROUP BY
+				            ref_date, geo, province, type_of_shelter, target_population
+				        ORDER BY
+				            geo, ref_date, type_of_shelter, target_population;
+				      "
+				    ]
+				  ),
+				  #"Changed Type" = Table.TransformColumnTypes(
+				      Source,
+				      {
+				        {"ref_date", type date},
+				        {"geo", type text},
+				        {"province", type text},
+				        {"type_of_shelter", type text},
+				        {"target_population", type text},
+				        {"nb_of_beds", Int64.Type},
+				        {"nb_of_shelters", Int64.Type}
+				      }
+				  )
+				in
+				  #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

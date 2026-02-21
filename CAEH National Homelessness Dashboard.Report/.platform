@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "CAEH National Homelessness Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ba792994-f8ef-4f70-b4a2-d402b539bf2c"
+  }
+}

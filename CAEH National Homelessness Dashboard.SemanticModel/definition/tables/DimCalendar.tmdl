@@ -1,0 +1,71 @@
+table DimCalendar
+	lineageTag: 4ec7580e-bfda-48f1-abdb-e32153c8f574
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: fd5541d0-a38c-41f9-9a78-8b22386ea00f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year = YEAR(DimCalendar[Date])
+		formatString: 0
+		lineageTag: 45fb25f2-62c9-4989-b2fd-7be5cb52093a
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonth = FORMAT(DimCalendar[Date], "yyyymm")
+		lineageTag: 31ef5d7b-a3c9-4648-9466-4db650d6a0dd
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearQuarter =
+			
+			DimCalendar[Year] & "Q" & QUARTER(DimCalendar[Date])
+		lineageTag: b2fe1395-b726-4982-8802-9db9886d63cf
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter = "Q" & QUARTER(DimCalendar[Date])
+		lineageTag: 40dd7816-ff09-44b3-928e-74ddd6a7b257
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month = FORMAT(DimCalendar[Date], "mmm")
+		lineageTag: 479d35b1-2c70-4a05-9488-6f6b16425d55
+		summarizeBy: none
+		sortByColumn: MonthSorting
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthSorting = FORMAT(DimCalendar[Date], "mm")
+		lineageTag: ff59cde6-9715-492b-a38f-1e37d9530767
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearMonthText = FORMAT(DimCalendar[Date], "yyyy mmm")
+		lineageTag: 2b51100a-0b74-4b35-bd01-3ad813d6c5bb
+		summarizeBy: none
+		sortByColumn: YearMonth
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimCalendar = calculated
+		mode: import
+		source = CALENDAR(MIN(FormSubmissions[reporting_period]), MAX(FormSubmissions[reporting_period]))
+
+	annotation PBI_Id = 1b15b724567c4429b49291d557bbbc5e
+

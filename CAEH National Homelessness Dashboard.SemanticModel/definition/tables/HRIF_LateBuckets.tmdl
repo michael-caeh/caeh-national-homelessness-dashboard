@@ -1,0 +1,29 @@
+table HRIF_LateBuckets
+	lineageTag: 6265a52d-ca50-4006-ae41-a92e72288cea
+
+	column Bucket
+		lineageTag: 6074a9b6-5913-496c-a2dc-a427648d581a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Bucket]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition HRIF_LateBuckets = calculated
+		mode: import
+		source = ```
+				
+				DATATABLE(
+				    "Bucket", STRING,
+				    {
+				        { "1 Month Late" },
+				        { "2 Months Late" },
+				        { "3 Months Late" },
+				        { "4+ Months Late" }
+				    }
+				)
+				
+				```
+
+	annotation PBI_Id = 46d265d18b204158a775ac8b035edae6
+

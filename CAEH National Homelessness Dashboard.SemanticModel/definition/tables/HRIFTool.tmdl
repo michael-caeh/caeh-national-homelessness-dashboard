@@ -1,0 +1,28 @@
+table HRIFTool
+	lineageTag: 47c8f18d-30cf-44b4-a7f6-81af03f22ef9
+
+	measure Parameter = SELECTEDVALUE('HRIFTool'[HRIFTool Value])
+		lineageTag: a2870405-f34e-49b0-9107-58cd12e5663a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'HRIFTool Value'
+		dataType: double
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 1d05c9ed-4e81-4e18-b289-fe755a8bc877
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition HRIFTool = calculated
+		mode: import
+		source = GENERATESERIES(CURRENCY(0.001), CURRENCY(4), CURRENCY(0.0001))
+
+	annotation PBI_Id = 09f44d87d9384cccb2db0d02600eb21f
+
